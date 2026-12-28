@@ -59,6 +59,10 @@ blender --background --factory-startup --python Tools/Blender/build_ui.py
 
 Never change a chapter's id after release, because saves refer to it.
 
+## Fonts
+
+Sorts Mill Goudy (text) and Rye (titles and headings) are used under the SIL Open Font License. Their licences are in `Assets/StreamingAssets/Licences`, which is copied into every build and must stay with the fonts. Players can switch to a plain font in Settings.
+
 ## Tests
 
 In Unity: **Window > General > Test Runner**, then run EditMode and PlayMode. EditMode plays the story 150 times with random choices, so it catches most writing and staging mistakes.

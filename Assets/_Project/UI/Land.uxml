@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Art.uss" />
     <Style src="Game.uss" />
+    <Style src="Period.uss" />
     <ui:VisualElement class="land" picking-mode="Ignore">
         <ui:VisualElement name="top" class="bar">
             <ui:VisualElement class="row" picking-mode="Ignore">
@@ -19,6 +20,7 @@
         </ui:VisualElement>
         <ui:VisualElement name="goal" class="goal" picking-mode="Ignore">
             <ui:Label name="objective" class="text wrap" picking-mode="Ignore" />
+            <ui:Button name="pipeline" text="" class="small-button iconed"><ui:VisualElement class="icon icon-pipeline" picking-mode="Ignore" /></ui:Button>
             <ui:Button name="continue-story" text="Continue the story" class="small-button iconed"><ui:VisualElement class="icon icon-story" picking-mode="Ignore" /></ui:Button>
         </ui:VisualElement>
         <ui:VisualElement name="side" class="side">
@@ -36,7 +38,6 @@
             <ui:Button name="cap" text="Cap this well" class="small-button iconed"><ui:VisualElement class="icon icon-cap" picking-mode="Ignore" /></ui:Button>
             <ui:VisualElement name="cursor-hint" class="cursor-hint" picking-mode="Ignore"><ui:Label text="Choose land" class="hint" picking-mode="Ignore" /></ui:VisualElement>
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
-            <ui:Button name="pipeline" text="" class="small-button iconed"><ui:VisualElement class="icon icon-pipeline" picking-mode="Ignore" /></ui:Button>
             <ui:Button name="fund-town" text="" class="small-button iconed"><ui:VisualElement class="icon icon-town" picking-mode="Ignore" /></ui:Button>
             <ui:VisualElement class="mood"><ui:VisualElement class="icon icon-trust" picking-mode="Ignore" /><ui:Label name="trust" class="mood-text" /></ui:VisualElement>
             <ui:VisualElement class="mood"><ui:VisualElement class="icon icon-church" picking-mode="Ignore" /><ui:Label name="influence" class="mood-text" /></ui:VisualElement>

@@ -470,6 +470,7 @@ namespace Oil.Presentation
                 "TWBB the Game",
                 "Story, code, models and sound\nmade with Claude Code",
                 "Built with Unity, Ink and Blender",
+                "Sorts Mill Goudy by Barry Schwartz\nRye by Nicole Fally, Sorkin Type",
                 "Thank you for playing"
             })
             {

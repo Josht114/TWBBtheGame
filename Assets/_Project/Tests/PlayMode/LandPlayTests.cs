@@ -68,6 +68,31 @@ namespace Oil.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SidePanel_FitsAtEveryTextSizeInBothFonts()
+        {
+            yield return GameDriver.OpenLand("pipeline=1");
+            GameDriver.Land.Game.State.townTrust = 10;
+            VisualElement root = GameDriver.Root, side = root.Q("side");
+            string tooTall = "";
+            foreach (bool plain in new[] { false, true })
+                for (int size = 0; size < 3; size++)
+                    foreach (int x in new[] { 1, 9, 17 })
+                    {
+                        GameSettings.PlainFont = plain;
+                        GameSettings.TextSize = size;
+                        SettingsPanel.ApplyTextStyle(root);
+                        GameDriver.Land.Select(x, 6);
+                        yield return GameDriver.Settle();
+                        string where = $"plain {plain}, size {size}, column {x}";
+                        Assert.AreNotEqual(DisplayStyle.None, root.Q("fund-town").resolvedStyle.display, where);
+                        Assert.AreNotEqual(DisplayStyle.None, root.Q("pipeline").resolvedStyle.display, where);
+                        float bottom = root.Q("son").parent.layout.yMax;
+                        if (bottom > side.contentRect.yMax + 1f) tooTall += $"{where}: {bottom - side.contentRect.yMax:0}px over\n";
+                    }
+            Assert.AreEqual("", tooTall);
+        }
+
+        [UnityTest]
         public IEnumerator FourWeeks_StopsWhenSomethingHappens()
         {
             yield return GameDriver.OpenLand("weeks=4");

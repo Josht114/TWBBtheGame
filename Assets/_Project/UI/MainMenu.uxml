@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Art.uss" />
     <Style src="Game.uss" />
+    <Style src="Period.uss" />
     <ui:VisualElement name="menu-art" class="fill menu-art" picking-mode="Ignore" />
     <ui:VisualElement name="menu" class="screen main-menu">
         <ui:VisualElement name="logo" class="logo" />

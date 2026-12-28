@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Art.uss" />
     <Style src="Game.uss" />
+    <Style src="Period.uss" />
     <ui:VisualElement name="surface" class="fill" />
     <ui:VisualElement name="haze" class="fill haze" picking-mode="Ignore" />
     <ui:Label name="caption" class="caption" picking-mode="Ignore" />

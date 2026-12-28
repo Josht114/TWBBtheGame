@@ -47,7 +47,7 @@ namespace Oil.Presentation
             panel.style.display = DisplayStyle.None;
             panel.RegisterCallback<DetachFromPanelEvent>(_ => StopRebinding());
             root.Add(panel);
-            ApplyTextSize(root);
+            ApplyTextStyle(root);
             back = game.Controls.FindAction("Back", true);
             pause = game.Controls.FindAction("Pause", true);
             root.schedule.Execute(() =>
@@ -76,8 +76,9 @@ namespace Oil.Presentation
             closed();
         }
 
-        public static void ApplyTextSize(VisualElement root)
+        public static void ApplyTextStyle(VisualElement root)
         {
+            root.EnableInClassList("period-font", !GameSettings.PlainFont);
             for (int i = 1; i < GameSettings.TextSizes; i++) root.EnableInClassList("text-size-" + i, GameSettings.TextSize == i);
         }
 
@@ -87,8 +88,14 @@ namespace Oil.Presentation
             Row("Text size", Button("text-size", SizeNames[GameSettings.TextSize], () =>
             {
                 GameSettings.TextSize = (GameSettings.TextSize + 1) % GameSettings.TextSizes;
-                ApplyTextSize(root);
+                ApplyTextStyle(root);
                 Rebuild("text-size");
+            }));
+            Row("Font", Button("font", GameSettings.PlainFont ? "Plain" : "Period", () =>
+            {
+                GameSettings.PlainFont = !GameSettings.PlainFont;
+                ApplyTextStyle(root);
+                Rebuild("font");
             }));
             Switch("no-timing", "Physical work without timing", GameSettings.NoTiming, v => GameSettings.NoTiming = v);
             Switch("skip-intense", "Summarise the most violent scenes", GameSettings.SkipIntense, v => GameSettings.SkipIntense = v);

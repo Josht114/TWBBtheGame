@@ -20,9 +20,9 @@ namespace Oil.Tests.EditMode
         [Test]
         public void EveryStyledPicture_Exists()
         {
-            string all = Styles + File.ReadAllText(Folder + "UI/Game.uss");
+            string all = Styles + File.ReadAllText(Folder + "UI/Game.uss") + File.ReadAllText(Folder + "UI/Period.uss");
             foreach (Match match in Regex.Matches(all, "url\\(\"\\.\\./([^\"]+)\"\\)"))
-                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + match.Groups[1].Value), match.Value);
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Object>(Folder + match.Groups[1].Value), match.Value);
         }
 
         [Test]
@@ -39,6 +39,21 @@ namespace Oil.Tests.EditMode
             foreach (string model in cast) AssertPicture("portrait-" + model);
             var land = AssetDatabase.LoadAssetAtPath<LandDef>(Folder + "Data/OilCountry.asset");
             foreach (var tract in land.Tracts) AssertPicture("portrait-" + tract.ownerId);
+        }
+
+        [Test]
+        public void ThePeriodFonts_HaveEveryCharacterAndTheirLicences()
+        {
+            string text = File.ReadAllText(Folder + "Data/NameTable.asset") + "$%'\"" +
+                string.Concat(Directory.GetFiles(Folder + "Dialogue", "*.ink").Select(File.ReadAllText));
+            foreach (string file in Directory.GetFiles(Folder + "Art/Fonts", "*.ttf"))
+            {
+                var font = AssetDatabase.LoadAssetAtPath<Font>(file);
+                string missing = new string(text.Distinct().Where(c => c > ' ' && !font.HasCharacter(c)).ToArray());
+                Assert.AreEqual("", missing, file);
+                string family = Path.GetFileName(file).Split('-')[0];
+                FileAssert.Exists($"Assets/StreamingAssets/Licences/{family}-OFL.txt");
+            }
         }
 
         [Test]

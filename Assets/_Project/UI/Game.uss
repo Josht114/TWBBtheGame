@@ -94,15 +94,27 @@ Button:focus { border-color: rgb(255, 209, 77); background-image: url("../Art/UI
 .text-size-1 .bar #underground, .text-size-2 .bar #underground { width: 128px; }
 .text-size-1 .bar #pause, .text-size-2 .bar #pause { width: 122px; }
 #continue-story { width: 230px; }
+#pipeline { width: 330px; }
 .glyph { height: 28px; min-width: 28px; flex-shrink: 0; align-items: center; justify-content: center; background-size: contain; -unity-slice-left: 30; -unity-slice-right: 30; -unity-slice-top: 26; -unity-slice-bottom: 34; -unity-slice-scale: 0.3px; }
 .glyph-key { background-size: 100% 100%; }
 .key-name { font-size: 13px; color: rgb(27, 20, 14); padding: 0 8px 4px 8px; margin: 0; -unity-font-style: bold; -unity-text-align: middle-center; }
 .portrait { width: 132px; height: 132px; flex-shrink: 0; background-size: cover; }
 .portrait-frame { position: absolute; left: -4px; right: -4px; top: -4px; bottom: -4px; background-image: url("../Art/UI/frame.png"); background-size: 100% 100%; }
 .small-portrait { width: 84px; height: 84px; }
+/* Nothing in the land panel may be squeezed; larger text makes room by tightening the gaps. */
+.side > * { flex-shrink: 0; }
+.text-size-1 .side, .text-size-2 .side { padding-top: 16px; padding-bottom: 14px; }
+.text-size-1 .side .small-button, .text-size-2 .side .small-button { min-height: 38px; margin-top: 2px; margin-bottom: 2px; padding-top: 0; padding-bottom: 0; }
+.text-size-1 .side .small-portrait, .text-size-2 .side .small-portrait { width: 64px; height: 64px; }
+.text-size-1 .side .cursor-hint, .text-size-2 .side .cursor-hint { margin: 2px 4px; }
+.text-size-1 .side .mood, .text-size-2 .side .mood { margin-top: 2px; }
 .person { align-items: center; margin-bottom: 8px; }
 .person-name { flex-shrink: 1; flex-grow: 1; margin-left: 12px; font-size: 21px; }
 .pitch .row { margin-bottom: 14px; }
+.text-size-2 .pitch { top: 62px; padding-top: 22px; padding-bottom: 20px; }
+.text-size-2 .pitch .text { margin: 4px 0; }
+.text-size-2 .pitch .small-button { min-height: 40px; }
+.text-size-2 .pitch .iconed { padding-left: 42px; padding-right: 4px; }
 .pitch-talk { flex-grow: 1; flex-shrink: 1; margin-left: 20px; }
 .with-portrait { min-height: 172px; padding-left: 184px; }
 .dialogue > .portrait { position: absolute; left: 28px; top: 20px; }
@@ -124,6 +136,8 @@ Button:focus { border-color: rgb(255, 209, 77); background-image: url("../Art/UI
 .task-title { flex-direction: row; align-items: center; justify-content: center; }
 .task-title > .icon { width: 40px; height: 40px; margin-right: 10px; }
 .task-title > .glyph { margin-right: 8px; }
+.task-title { max-width: 100%; }
+.task-title > .text { flex-shrink: 1; white-space: normal; }
 .rope .task-band { background-image: url("../Art/UI/rope.png"); background-size: 100% 100%; }
 .unity-progress-bar__background { background-image: url("../Art/UI/bar.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; height: 32px; border-width: 0; background-color: rgba(0, 0, 0, 0);}
 .unity-progress-bar__progress { background-image: url("../Art/UI/fill_brass.png"); background-size: 100% 100%; background-color: rgba(0, 0, 0, 0); margin: 5px; }

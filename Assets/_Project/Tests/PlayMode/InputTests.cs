@@ -169,6 +169,10 @@ namespace Oil.Tests.PlayMode
             Assert.AreEqual("text-size", Focused());
             yield return Tap(GamepadButton.DpadDown);
             yield return Tap(GamepadButton.South);
+            Assert.IsTrue(GameSettings.PlainFont);
+            Assert.IsFalse(GameDriver.Root.ClassListContains("period-font"));
+            yield return Tap(GamepadButton.DpadDown);
+            yield return Tap(GamepadButton.South);
             Assert.IsTrue(GameSettings.NoTiming);
             for (int i = 0; i < 4; i++) yield return Tap(GamepadButton.DpadDown);
             Assert.AreEqual("volume", Focused());

@@ -485,5 +485,5 @@ About 20 minutes, covering the end of chapter 3 and chapter 4.
 - Henry does not replace H.W. in pitches. While H.W. is away, the family-man approach is simply unavailable.
 - The church's Influence is shown on the land screen and makes owners more suspicious, but it does not change how full the church looks.
 - The town does not visibly grow on the land map. Promises kept appear in 1927 only through the school.
-- The interface uses Unity's default font. A period font needs choosing and a licence that allows games.
+- The interface uses two period fonts, both under the SIL Open Font License, which allows games: Sorts Mill Goudy for text and Rye for titles and headings. Settings offers a plain font instead.
 - Frame rate has not been measured on a mid-range PC.

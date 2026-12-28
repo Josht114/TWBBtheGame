@@ -8,6 +8,8 @@ namespace Oil.Core
         public const int TextSizes = 3;
 
         public static int TextSize = 0;
+        /// <summary>A plain modern font instead of the period one, which some people find harder to read.</summary>
+        public static bool PlainFont;
         /// <summary>Physical work needs no timing, holding or fast pressing.</summary>
         public static bool NoTiming;
         /// <summary>The most intense scenes are summarised instead of played.</summary>
@@ -21,6 +23,7 @@ namespace Oil.Core
         public static void Load()
         {
             TextSize = Mathf.Clamp(PlayerPrefs.GetInt("textSize", 0), 0, TextSizes - 1);
+            PlainFont = PlayerPrefs.GetInt("plainFont", 0) == 1;
             NoTiming = PlayerPrefs.GetInt("noTiming", 0) == 1;
             SkipIntense = PlayerPrefs.GetInt("skipIntense", 0) == 1;
             SoundCaptions = PlayerPrefs.GetInt("soundCaptions", 1) == 1;
@@ -34,6 +37,7 @@ namespace Oil.Core
             // Tests change settings in memory and must not overwrite the player's own.
             if (GameRoot.SaveDirectoryOverride != null) return;
             PlayerPrefs.SetInt("textSize", TextSize);
+            PlayerPrefs.SetInt("plainFont", PlainFont ? 1 : 0);
             PlayerPrefs.SetInt("noTiming", NoTiming ? 1 : 0);
             PlayerPrefs.SetInt("skipIntense", SkipIntense ? 1 : 0);
             PlayerPrefs.SetInt("soundCaptions", SoundCaptions ? 1 : 0);
@@ -46,7 +50,7 @@ namespace Oil.Core
         public static void Reset()
         {
             TextSize = 0;
-            NoTiming = SkipIntense = false;
+            PlainFont = NoTiming = SkipIntense = false;
             SoundCaptions = Vibration = true;
             Volume = 0.8f;
             BindingOverrides = "";

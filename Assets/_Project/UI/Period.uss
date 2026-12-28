@@ -1,0 +1,57 @@
+/* The period fonts, used unless the player picks the plain one. Goudy's letters are small for their
+   size, so everything set in it is a little larger. Licences are in StreamingAssets/Licences. */
+.period-font { -unity-font-definition: url("../Art/Fonts/SortsMillGoudy-Regular.ttf"); }
+.period-font .narration { -unity-font-definition: url("../Art/Fonts/SortsMillGoudy-Italic.ttf"); -unity-font-style: normal; }
+.period-font .title, .period-font .heading, .period-font .card, .period-font .ledger-heading { -unity-font-definition: url("../Art/Fonts/Rye-Regular.ttf"); -unity-font-style: normal; }
+.period-font .heading { font-size: 22px; }
+/* Rye is for titles and headings. Names are read all the time, so they stay in Goudy. */
+.period-font .person-name, .period-font #pitch-name { -unity-font-definition: url("../Art/Fonts/SortsMillGoudy-Regular.ttf"); -unity-font-style: bold; font-size: 24px; }
+.period-font .ledger-heading { font-size: 22px; }
+.period-font .card { font-size: 46px; }
+.period-font .line { font-size: 27px; }
+.period-font .choice { font-size: 24px; }
+.period-font .prompt-text { font-size: 23px; }
+.period-font .speaker { font-size: 22px; }
+.period-font .caption { font-size: 21px; }
+.period-font .text { font-size: 20px; }
+.period-font .ledger-text { font-size: 19px; }
+.period-font .log .text { font-size: 18px; }
+.period-font .goal .text { font-size: 18px; }
+.period-font .small-button { font-size: 18px; }
+.period-font .bar .small-button { font-size: 18px; }
+.period-font .menu-button { font-size: 22px; }
+.period-font .stat { font-size: 21px; }
+.period-font .mood-text { font-size: 18px; }
+.period-font .hint { font-size: 18px; }
+.period-font.text-size-1 .line { font-size: 33px; }
+.period-font.text-size-1 .choice { font-size: 29px; }
+.period-font.text-size-1 .prompt-text { font-size: 29px; }
+.period-font.text-size-1 .speaker { font-size: 27px; }
+.period-font.text-size-1 .caption { font-size: 28px; }
+.period-font.text-size-1 .text { font-size: 24px; }
+.period-font.text-size-1 .side .text { font-size: 22px; }
+.period-font.text-size-1 .ledger-text { font-size: 23px; }
+.period-font.text-size-1 .log .text { font-size: 23px; }
+.period-font.text-size-1 .goal .text { font-size: 21px; }
+.period-font.text-size-1 .small-button { font-size: 20px; }
+.period-font.text-size-1 .bar .small-button { font-size: 19px; }
+.period-font.text-size-1 .menu-button { font-size: 22px; }
+.period-font.text-size-1 .stat { font-size: 21px; }
+.period-font.text-size-1 .mood-text { font-size: 18px; }
+.period-font.text-size-1 .hint { font-size: 19px; }
+.period-font.text-size-2 .line { font-size: 40px; }
+.period-font.text-size-2 .choice { font-size: 34px; }
+.period-font.text-size-2 .prompt-text { font-size: 34px; }
+.period-font.text-size-2 .speaker { font-size: 32px; }
+.period-font.text-size-2 .caption { font-size: 33px; }
+.period-font.text-size-2 .text { font-size: 26px; }
+.period-font.text-size-2 .side .text { font-size: 23px; }
+.period-font.text-size-2 .ledger-text { font-size: 25px; }
+.period-font.text-size-2 .log .text { font-size: 25px; }
+.period-font.text-size-2 .goal .text { font-size: 23px; }
+.period-font.text-size-2 .small-button { font-size: 22px; }
+.period-font.text-size-2 .bar .small-button { font-size: 19px; }
+.period-font.text-size-2 .menu-button { font-size: 22px; }
+.period-font.text-size-2 .stat { font-size: 21px; }
+.period-font.text-size-2 .mood-text { font-size: 18px; }
+.period-font.text-size-2 .hint { font-size: 20px; }
