@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Game.uss" />
+    <ui:VisualElement class="panel">
+        <ui:Label name="title" class="heading" />
+        <ui:Label name="status" class="text" />
+        <ui:VisualElement name="buttons" class="row">
+            <ui:Button name="next-week" text="Next week" class="small-button" />
+            <ui:Button name="save" text="Save" class="small-button" />
+            <ui:Button name="reload" text="Reload save" class="small-button" />
+            <ui:Button name="menu" text="Menu" class="small-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

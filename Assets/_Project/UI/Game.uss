@@ -1,0 +1,8 @@
+.screen { flex-grow: 1; align-items: center; justify-content: center; }
+.panel { position: absolute; left: 24px; top: 24px; padding: 16px; background-color: rgba(20, 16, 12, 0.85); }
+.title { font-size: 44px; color: rgb(232, 214, 180); margin-bottom: 20px; -unity-font-style: bold; }
+.heading { font-size: 24px; color: rgb(232, 214, 180); -unity-font-style: bold; }
+.text { font-size: 18px; color: rgb(214, 204, 188); min-height: 28px; }
+.row { flex-direction: row; }
+.menu-button { width: 280px; height: 48px; font-size: 20px; margin: 6px; }
+.small-button { height: 34px; font-size: 16px; }

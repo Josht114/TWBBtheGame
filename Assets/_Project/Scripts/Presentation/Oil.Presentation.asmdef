@@ -1,0 +1,17 @@
+{
+    "name": "Oil.Presentation",
+    "rootNamespace": "Oil.Presentation",
+    "references": [
+        "Oil.Core",
+        "Oil.Simulation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

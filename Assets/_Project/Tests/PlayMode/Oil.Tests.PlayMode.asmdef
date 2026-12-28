@@ -1,0 +1,25 @@
+{
+    "name": "Oil.Tests.PlayMode",
+    "rootNamespace": "Oil.Tests.PlayMode",
+    "references": [
+        "Oil.Core",
+        "Oil.Simulation",
+        "Unity.Cinemachine",
+        "Unity.Timeline",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

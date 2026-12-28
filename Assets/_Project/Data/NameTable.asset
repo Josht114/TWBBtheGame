@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bf3ee83ca8a16449a2ae566378f5315, type: 3}
+  m_Name: NameTable
+  m_EditorClassIdentifier: Oil.Core::Oil.Core.NameTable
+  entries:
+  - id: oilman
+    displayName: Silas Harrow
+  - id: son
+    displayName: Wes
+  - id: preacher
+    displayName: Amos Creed
+  - id: informant
+    displayName: Peter Creed
+  - id: rancher
+    displayName: Josiah Creed
+  - id: daughter
+    displayName: Ruth Creed
+  - id: brother
+    displayName: Walter
+  - id: holdout
+    displayName: Orrin Tull
+  - id: associate
+    displayName: Nate Colby
+  - id: rival-agent
+    displayName: C. R. Langham
+  - id: town
+    displayName: Mercy Flats
+  - id: church
+    displayName: Church of the Morning Witness
+  - id: rival-company
+    displayName: Meridian Oil
+  - id: pipeline-partner
+    displayName: Coastline Petroleum
