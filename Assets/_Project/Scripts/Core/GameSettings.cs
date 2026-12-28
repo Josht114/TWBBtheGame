@@ -14,6 +14,7 @@ namespace Oil.Core
         public static bool SkipIntense;
         /// <summary>Important sounds are described on screen.</summary>
         public static bool SoundCaptions = true;
+        public static bool Vibration = true;
         public static float Volume = 0.8f;
         public static string BindingOverrides = "";
 
@@ -23,6 +24,7 @@ namespace Oil.Core
             NoTiming = PlayerPrefs.GetInt("noTiming", 0) == 1;
             SkipIntense = PlayerPrefs.GetInt("skipIntense", 0) == 1;
             SoundCaptions = PlayerPrefs.GetInt("soundCaptions", 1) == 1;
+            Vibration = PlayerPrefs.GetInt("vibration", 1) == 1;
             Volume = PlayerPrefs.GetFloat("volume", 0.8f);
             BindingOverrides = PlayerPrefs.GetString("bindings", "");
         }
@@ -35,6 +37,7 @@ namespace Oil.Core
             PlayerPrefs.SetInt("noTiming", NoTiming ? 1 : 0);
             PlayerPrefs.SetInt("skipIntense", SkipIntense ? 1 : 0);
             PlayerPrefs.SetInt("soundCaptions", SoundCaptions ? 1 : 0);
+            PlayerPrefs.SetInt("vibration", Vibration ? 1 : 0);
             PlayerPrefs.SetFloat("volume", Volume);
             PlayerPrefs.SetString("bindings", BindingOverrides);
             PlayerPrefs.Save();
@@ -44,7 +47,7 @@ namespace Oil.Core
         {
             TextSize = 0;
             NoTiming = SkipIntense = false;
-            SoundCaptions = true;
+            SoundCaptions = Vibration = true;
             Volume = 0.8f;
             BindingOverrides = "";
         }

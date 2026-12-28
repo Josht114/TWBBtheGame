@@ -198,7 +198,12 @@ def person(name, coat, trousers, height=1.78, skin="skin", hair="hair", hat=None
     if beard:
         h.box(p(0, -0.09 * k, 1.52 + 0.02 * k), d(0.17 * k, 0.09 * k, 0.12 * k), hair, top=(1.1, 1.0))
     if bun:
-        h.blob(p(0, 0.15 * k, 1.52 + 0.2 * k), d(0.13, 0.13, 0.13), hair, 3)
+        h.blob(p(0, 0.12 * k, 1.52 + 0.31 * k), d(0.17, 0.17, 0.17), hair, 3)
+    if skirt and hat != "bonnet":
+        fall = 0.13 if bun else 0.27
+        for side in (-1, 1):
+            h.box(p(side * 0.112 * k, 0.01 * k, 1.52 + (0.25 - fall / 2) * k), d(0.04 * k, 0.17 * k, fall * k), hair)
+        h.box(p(0, -0.105 * k, 1.52 + 0.235 * k), d(0.2 * k, 0.035 * k, 0.05 * k), hair)
     if hat == "wide":
         h.cyl(p(0, 0, 1.52 + 0.262 * k), 0.235 * s * k, 0.02 * s, hat_colour, n=10)
         h.box(p(0, 0, 1.52 + 0.33 * k), d(0.22 * k, 0.25 * k, 0.13 * k), hat_colour, top=(0.72, 0.85))
@@ -774,4 +779,5 @@ def main():
         sys.exit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()

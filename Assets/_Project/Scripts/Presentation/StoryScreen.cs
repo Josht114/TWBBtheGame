@@ -36,12 +36,14 @@ namespace Oil.Presentation
         private readonly List<Button> choiceButtons = new List<Button>();
         private GameRoot game;
         private StoryRunner runner;
-        private VisualElement root, dialogue, choices, task, fade, title;
-        private Label speakerLabel, lineLabel, caption, prompt, taskHint, taskName, titleLabel, continueKey;
+        private VisualElement root, dialogue, choices, task, fade, title, prompt, portrait, taskBar;
+        private Label speakerLabel, lineLabel, caption, promptText, taskHint, taskName, titleLabel;
+        private Glyph taskGlyph;
+        private Gauge gauge;
         private VisualElement taskFill, taskBand, taskMarker;
         private PauseMenu pause;
         private InputAction move, interact;
-        private bool clicked, pointerHeld, crawling, deaf, usingGamepad, dark;
+        private bool clicked, pointerHeld, crawling, deaf, dark;
         private int chosen = -1, highlighted;
         private float ready, captionUntil, shake, lastStick;
         private string speaker, walkAnchor, walkLabel;
@@ -73,11 +75,13 @@ namespace Oil.Presentation
             speakerLabel = root.Q<Label>("speaker");
             lineLabel = root.Q<Label>("line");
             caption = root.Q<Label>("caption");
-            prompt = root.Q<Label>("prompt");
+            prompt = root.Q("prompt");
+            promptText = root.Q<Label>("prompt-text");
+            portrait = root.Q("portrait");
+            taskBar = root.Q("task-bar");
             taskHint = root.Q<Label>("task-hint");
             taskName = root.Q<Label>("task-name");
             titleLabel = root.Q<Label>("title");
-            continueKey = root.Q<Label>("continue-key");
             taskFill = root.Q("task-fill");
             taskBand = root.Q("task-band");
             taskMarker = root.Q("task-marker");
@@ -85,6 +89,13 @@ namespace Oil.Presentation
 
             move = game.Controls.FindAction("Move", true);
             interact = game.Controls.FindAction("Interact", true);
+            prompt.Insert(0, new Glyph(interact));
+            dialogue.Q("continue-key").Add(new Glyph(interact));
+            Glyph.Mark(root.Q<Button>("pause"), game.Controls.FindAction("Pause", true));
+            taskGlyph = new Glyph(interact);
+            root.Q("task-hint-row").Insert(0, taskGlyph);
+            gauge = new Gauge();
+            task.Insert(task.IndexOf(taskBar), gauge);
             VisualElement surface = root.Q("surface");
             surface.RegisterCallback<PointerDownEvent>(_ => { clicked = true; pointerHeld = true; });
             surface.RegisterCallback<PointerUpEvent>(_ => pointerHeld = false);
@@ -160,12 +171,14 @@ namespace Oil.Presentation
             bool spoken = speaker != null;
             Show(speakerLabel, spoken);
             if (spoken) speakerLabel.text = game.Names.Get(speaker);
+            Show(portrait, spoken);
+            if (spoken) UiArt.Set(portrait, "portrait-", stage.ModelOf(speaker) ?? speaker);
+            dialogue.EnableInClassList("with-portrait", spoken);
             bool lipReading = deaf && spoken && speaker != stage.PlayerId;
             lineLabel.text = lipReading ? LipRead(step.text) : step.text;
             lineLabel.EnableInClassList("narration", !spoken);
             Show(dialogue, true);
             stage.Speak(speaker);
-            continueKey.text = KeyName();
             yield return Await(Waiting.Line, () => Pressed());
             Show(dialogue, false);
         }
@@ -258,7 +271,10 @@ namespace Oil.Presentation
                     });
                     return null;
                 case "shot": stageCamera.Shot = command.Arg(0); return null;
-                case "shake": shake = 0.6f; return null;
+                case "shake":
+                    shake = 0.6f;
+                    game.Input.Rumble(0.8f, 0.6f);
+                    return null;
                 case "fire": stage.Fire(command.Arg(0)); return null;
                 case "firesout": stage.PutOutFires(); return null;
                 case "deaf":
@@ -353,7 +369,7 @@ namespace Oil.Presentation
                 stage.MovePlayer(move.ReadValue<Vector2>(), Time.deltaTime);
                 bool near = stage.PlayerDistance(anchor) <= ReachDistance;
                 prompt.EnableInClassList("near", near);
-                prompt.text = $"{KeyName()}   {walkLabel}";
+                promptText.text = walkLabel;
                 if (!Pressed()) return false;
                 if (near) return true;
                 stage.Player.WalkTo(stage.Anchor(anchor));
@@ -370,17 +386,25 @@ namespace Oil.Presentation
             work = WorkTask.Create(command.Verb, command.Number(0), GameSettings.NoTiming);
             taskName.text = command.Text;
             bool banded = work.Marker >= 0;
-            Show(taskBand, banded);
-            Show(taskMarker, banded);
+            bool dialled = banded && command.Verb == "drill";
+            Show(gauge, dialled);
+            Show(taskBar, banded && !dialled);
+            taskBar.EnableInClassList("rope", command.Verb == "haul");
+            UiArt.Set(root.Q("task-icon"), "icon-", command.Verb == "drill" ? "bit" : command.Verb);
+            taskGlyph.Show(banded && command.Verb != "rig" ? move : interact);
+            int slips = 0;
             Show(task, true);
             yield return Await(Waiting.Work, () =>
             {
                 Vector2 stick = move.ReadValue<Vector2>();
                 bool pressed = Pressed();
                 work.Tick(Time.deltaTime, new WorkInput { x = stick.x, y = stick.y, pressed = pressed, held = interact.IsPressed() || pointerHeld });
-                taskHint.text = work.Hint.Replace("Interact", KeyName());
+                if (work.Mistakes > slips) game.Input.Rumble(0.5f, 0.2f);
+                slips = work.Mistakes;
+                taskHint.text = work.Hint.Replace("Interact", Glyph.KeyName(interact));
                 taskFill.style.width = Length.Percent(work.Progress * 100);
-                if (banded)
+                if (dialled) gauge.Show(work.Marker, work.BandStart, work.BandEnd);
+                else if (banded)
                 {
                     taskBand.style.left = Length.Percent(work.BandStart * 100);
                     taskBand.style.width = Length.Percent((work.BandEnd - work.BandStart) * 100);
@@ -395,7 +419,8 @@ namespace Oil.Presentation
         /// <summary>The last prompt in the game. It does not say what it is for.</summary>
         private IEnumerator Blank()
         {
-            prompt.text = KeyName();
+            promptText.text = "";
+            prompt.RemoveFromClassList("near");
             Show(prompt, true);
             yield return Await(Waiting.Blank, () => Pressed());
             Show(prompt, false);
@@ -414,6 +439,9 @@ namespace Oil.Presentation
             yield return Fade(0);
 
             string holdout = game.Names.Get("holdout");
+            Show(portrait, true);
+            UiArt.Set(portrait, "portrait-", "holdout");
+            dialogue.AddToClassList("with-portrait");
             Show(speakerLabel, true);
             Show(dialogue, true);
             float elapsed = 0;
@@ -458,8 +486,18 @@ namespace Oil.Presentation
             Waiting = what;
             clicked = false;
             ready = Time.unscaledTime + InputGap;
-            do yield return null;
-            while (pause.IsOpen || !done());
+            while (true)
+            {
+                yield return null;
+                if (!pause.IsOpen)
+                {
+                    if (done()) break;
+                    continue;
+                }
+                // The press that resumes the game must not also answer it.
+                clicked = false;
+                ready = Time.unscaledTime + InputGap;
+            }
             Waiting = Waiting.Nothing;
         }
 
@@ -471,13 +509,8 @@ namespace Oil.Presentation
             return pressed;
         }
 
-        private string KeyName() => interact.GetBindingDisplayString(group: usingGamepad ? "Gamepad" : "Keyboard&Mouse").Split('|')[0].Trim();
-
         private void Update()
         {
-            InputControl used = interact.activeControl ?? move.activeControl;
-            if (used != null) usingGamepad = used.device is Gamepad;
-
             stageCamera.Coldness = game.State.simulation.contempt / 100f;
             shake = Mathf.Max(0, shake - Time.deltaTime);
             Vector3 jolt = new Vector3(Mathf.PerlinNoise(Time.time * 30, 0) - 0.5f, Mathf.PerlinNoise(0, Time.time * 30) - 0.5f) * shake;

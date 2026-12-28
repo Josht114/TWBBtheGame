@@ -1,11 +1,17 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Art.uss" />
     <Style src="Game.uss" />
     <ui:VisualElement class="land" picking-mode="Ignore">
         <ui:VisualElement name="top" class="bar">
-            <ui:Label name="status" class="heading" />
+            <ui:VisualElement class="row" picking-mode="Ignore">
+                <ui:VisualElement name="week-chip" class="chip" picking-mode="Ignore"><ui:VisualElement class="icon icon-week" picking-mode="Ignore" /><ui:Label name="week" class="stat" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="cash-chip" class="chip" picking-mode="Ignore"><ui:VisualElement class="icon icon-cash" picking-mode="Ignore" /><ui:Label name="cash" class="stat" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="wells-chip" class="chip" picking-mode="Ignore"><ui:VisualElement class="icon icon-drill" picking-mode="Ignore" /><ui:Label name="wells" class="stat" picking-mode="Ignore" /></ui:VisualElement>
+                <ui:VisualElement name="debt-chip" class="chip" picking-mode="Ignore"><ui:VisualElement class="icon icon-debt" picking-mode="Ignore" /><ui:Label name="debt" class="stat" picking-mode="Ignore" /></ui:VisualElement>
+            </ui:VisualElement>
             <ui:VisualElement class="row">
-                <ui:Button name="underground" text="Underground" class="small-button" />
-                <ui:Button name="ledger-toggle" text="Promises" class="small-button" />
+                <ui:Button name="underground" text="Below" class="small-button iconed"><ui:VisualElement name="underground-icon" class="icon icon-underground" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="ledger-toggle" text="Promises" class="small-button iconed"><ui:VisualElement class="icon icon-ledger" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="next-week" text="Next week" class="small-button" />
                 <ui:Button name="next-month" text="4 weeks" class="small-button" />
                 <ui:Button name="pause" text="Menu" class="small-button" />
@@ -13,33 +19,50 @@
         </ui:VisualElement>
         <ui:VisualElement name="goal" class="goal" picking-mode="Ignore">
             <ui:Label name="objective" class="text wrap" picking-mode="Ignore" />
-            <ui:Button name="continue-story" text="Continue the story" class="small-button" />
+            <ui:Button name="continue-story" text="Continue the story" class="small-button iconed"><ui:VisualElement class="icon icon-story" picking-mode="Ignore" /></ui:Button>
         </ui:VisualElement>
         <ui:VisualElement name="side" class="side">
-            <ui:Label name="tract-name" class="heading" />
+            <ui:VisualElement class="row person">
+                <ui:VisualElement name="tract-portrait" class="portrait small-portrait"><ui:VisualElement class="portrait-frame" /></ui:VisualElement>
+                <ui:Label name="tract-name" class="heading wrap person-name" />
+            </ui:VisualElement>
             <ui:Label name="tract-info" class="text wrap" />
-            <ui:Button name="ask" text="Ask the neighbours" class="small-button" />
-            <ui:Button name="survey" text="Survey" class="small-button" />
-            <ui:Button name="buy" text="Buy" class="small-button" />
-            <ui:Button name="pitch-fair" text="Make a fair offer" class="small-button" />
-            <ui:Button name="pitch-low" text="Make a low offer" class="small-button" />
-            <ui:Button name="drill" text="Drill here" class="small-button" />
-            <ui:Button name="cap" text="Cap this well" class="small-button" />
+            <ui:Button name="ask" text="Ask the neighbours" class="small-button iconed"><ui:VisualElement class="icon icon-ask" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="survey" text="Survey" class="small-button iconed"><ui:VisualElement class="icon icon-survey" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="buy" text="Buy" class="small-button iconed"><ui:VisualElement class="icon icon-buy" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="pitch-fair" text="Make a fair offer" class="small-button iconed"><ui:VisualElement class="icon icon-fair" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="pitch-low" text="Make a low offer" class="small-button iconed"><ui:VisualElement class="icon icon-low" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="drill" text="Drill here" class="small-button iconed"><ui:VisualElement class="icon icon-drill" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="cap" text="Cap this well" class="small-button iconed"><ui:VisualElement class="icon icon-cap" picking-mode="Ignore" /></ui:Button>
+            <ui:VisualElement name="cursor-hint" class="cursor-hint" picking-mode="Ignore"><ui:Label text="Choose land" class="hint" picking-mode="Ignore" /></ui:VisualElement>
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
-            <ui:Button name="pipeline" class="small-button" />
-            <ui:Button name="fund-town" class="small-button" />
-            <ui:Label name="mood" class="text wrap" />
+            <ui:Button name="pipeline" text="" class="small-button iconed"><ui:VisualElement class="icon icon-pipeline" picking-mode="Ignore" /></ui:Button>
+            <ui:Button name="fund-town" text="" class="small-button iconed"><ui:VisualElement class="icon icon-town" picking-mode="Ignore" /></ui:Button>
+            <ui:VisualElement class="mood"><ui:VisualElement class="icon icon-trust" picking-mode="Ignore" /><ui:Label name="trust" class="mood-text" /></ui:VisualElement>
+            <ui:VisualElement class="mood"><ui:VisualElement class="icon icon-church" picking-mode="Ignore" /><ui:Label name="influence" class="mood-text" /></ui:VisualElement>
+            <ui:VisualElement class="mood"><ui:VisualElement class="icon icon-son" picking-mode="Ignore" /><ui:Label name="son" class="mood-text" /></ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="log-box" class="log" picking-mode="Ignore">
             <ui:Label name="log" class="text wrap" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="ledger" class="ledger">
-            <ui:Label text="Promises" class="heading" />
-            <ui:ScrollView name="promises" />
+            <ui:VisualElement class="page">
+                <ui:Label text="Promises" class="ledger-heading" />
+                <ui:ScrollView name="promises" class="ledger-list" />
+            </ui:VisualElement>
+            <ui:VisualElement class="page right-page">
+                <ui:Label text="Settled" class="ledger-heading" />
+                <ui:ScrollView name="settled" class="ledger-list" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="pitch" class="pitch">
-            <ui:Label name="pitch-name" class="heading" />
-            <ui:Label name="pitch-line" class="text wrap" />
+            <ui:VisualElement class="row">
+                <ui:VisualElement name="pitch-portrait" class="portrait"><ui:VisualElement class="portrait-frame" /></ui:VisualElement>
+                <ui:VisualElement class="pitch-talk">
+                    <ui:Label name="pitch-name" class="heading" />
+                    <ui:Label name="pitch-line" class="text wrap" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:ProgressBar name="interest" high-value="100" />
             <ui:ProgressBar name="suspicion" high-value="100" />
             <ui:Label name="pitch-status" class="text" />

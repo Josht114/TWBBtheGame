@@ -1,7 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Art.uss" />
     <Style src="Game.uss" />
-    <ui:VisualElement name="menu" class="screen">
-        <ui:Label text="TWBB the Game" class="title" />
+    <ui:VisualElement name="menu-art" class="fill menu-art" picking-mode="Ignore" />
+    <ui:VisualElement name="menu" class="screen main-menu">
+        <ui:VisualElement name="logo" class="logo" />
         <ui:Button name="continue" text="Continue" class="menu-button" />
         <ui:Button name="new-game" text="New Game" class="menu-button" />
         <ui:Button name="open-settings" text="Settings" class="menu-button" />

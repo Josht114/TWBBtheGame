@@ -1,3 +1,4 @@
+using System;
 using Oil.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +12,8 @@ namespace Oil.Presentation
         private readonly VisualElement panel;
         private readonly Button resume;
         private readonly SettingsPanel settings;
-        private readonly InputAction pauseAction;
+        private readonly InputAction pauseAction, backAction;
+        private Action uncover;
 
         public bool IsOpen { get; private set; }
 
@@ -22,6 +24,9 @@ namespace Oil.Presentation
             var heading = new Label("Paused");
             heading.AddToClassList("title");
             panel.Add(heading);
+            var card = new VisualElement();
+            card.AddToClassList("card-panel");
+            panel.Add(card);
             resume = Add("resume", "Resume", Toggle);
             settings = new SettingsPanel(root, game, () => resume.Focus());
             Add("open-settings", "Settings", settings.Open);
@@ -39,18 +44,25 @@ namespace Oil.Presentation
 
             root.Q<Button>("pause").clicked += Toggle;
             pauseAction = game.Controls.FindAction("Pause", true);
+            backAction = game.Controls.FindAction("Back", true);
             // Polled through the panel's scheduler, which stops when the screen goes away.
             root.schedule.Execute(() =>
             {
-                if (pauseAction.WasPressedThisFrame() && !settings.IsOpen) Toggle();
+                // The press that closed the settings must not also close this.
+                if (settings.IsOpen || settings.ClosedFrame == Time.frameCount) return;
+                if (pauseAction.WasPressedThisFrame() || (IsOpen && backAction.WasPressedThisFrame())) Toggle();
             }).Every(0);
+            Action padLost = () => { if (!IsOpen) Toggle(); };
+            ActiveInput.PadLost += padLost;
+            panel.RegisterCallback<DetachFromPanelEvent>(_ => ActiveInput.PadLost -= padLost);
+            MenuFocus.Keep(root, "next-week");
         }
 
-        private Button Add(string name, string text, System.Action action)
+        private Button Add(string name, string text, Action action)
         {
             var button = new Button(action) { name = name, text = text };
             button.AddToClassList("menu-button");
-            panel.Add(button);
+            panel.Q(className: "card-panel").Add(button);
             return button;
         }
 
@@ -59,7 +71,12 @@ namespace Oil.Presentation
             IsOpen = !IsOpen;
             Time.timeScale = IsOpen ? 0f : 1f;
             panel.style.display = IsOpen ? DisplayStyle.Flex : DisplayStyle.None;
-            if (IsOpen) resume.Focus();
+            if (IsOpen)
+            {
+                uncover = MenuFocus.Cover(panel);
+                resume.Focus();
+            }
+            else uncover();
         }
     }
 }

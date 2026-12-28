@@ -23,3 +23,6 @@
 *.unitypackage
 .DS_Store
 Thumbs.db
+
+# Blender scripts
+__pycache__/

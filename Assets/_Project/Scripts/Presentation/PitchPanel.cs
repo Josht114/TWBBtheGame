@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Oil.Negotiation;
 using Oil.Simulation;
 using UnityEngine.UIElements;
@@ -15,6 +16,13 @@ namespace Oil.Presentation
         private readonly Action closed;
         private PitchSession pitch;
 
+        private static readonly Dictionary<Approach, string> Icons = new Dictionary<Approach, string>
+        {
+            { Approach.PlainTalk, "ask" }, { Approach.PromiseSchool, "school" }, { Approach.PromiseRoad, "road" },
+            { Approach.PromiseWater, "water" }, { Approach.PromiseCrops, "crops" }, { Approach.FamilyMan, "son" },
+            { Approach.Flattery, "flattery" }, { Approach.Pressure, "pressure" }, { Approach.RaiseOffer, "raise" }
+        };
+
         public PitchPanel(VisualElement panel, LandGame game, LandText text, Func<string, string> nameOf, Action closed)
         {
             this.panel = panel;
@@ -26,6 +34,8 @@ namespace Oil.Presentation
             {
                 var button = new Button { name = "approach-" + approach };
                 button.AddToClassList("small-button");
+                button.AddToClassList("iconed");
+                button.Add(UiArt.Icon(Icons[approach]));
                 button.clicked += () => Say(approach);
                 panel.Q("approaches").Add(button);
             }
@@ -40,7 +50,19 @@ namespace Oil.Presentation
             pitch = session;
             panel.style.display = DisplayStyle.Flex;
             panel.Q<Label>("pitch-name").text = nameOf(pitch.Person.id);
+            UiArt.Set(panel.Q("pitch-portrait"), "portrait-", pitch.Person.id);
             Refresh(pitch.Person.greeting);
+            FirstChoice().Focus();
+        }
+
+        private Button FirstChoice() =>
+            panel.Q("approaches").Query<Button>().Where(b => b.enabledSelf).First() ?? panel.Q<Button>("pitch-leave");
+
+        /// <summary>Leaves when the talk is over. Before that it only points at the way out, since walking away has a cost.</summary>
+        public void Back()
+        {
+            if (pitch.Outcome == PitchOutcome.Open) panel.Q<Button>("pitch-leave").Focus();
+            else Leave();
         }
 
         private void Say(Approach approach)
@@ -53,6 +75,8 @@ namespace Oil.Presentation
                 : reaction == Reaction.Cold ? person.coldLine
                 : person.offendedLine;
             Refresh(line);
+            var used = panel.Q<Button>("approach-" + approach);
+            if (!used.enabledSelf) FirstChoice().Focus();
         }
 
         private void Leave()

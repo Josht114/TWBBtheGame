@@ -26,7 +26,7 @@ namespace Oil.Tests.EditMode
         public void Input_ActionsSupportKeyboardAndGamepad()
         {
             var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/_Project/Data/Controls.inputactions");
-            foreach (string name in new[] { "Move", "Interact", "Inspect", "Pause" })
+            foreach (string name in new[] { "Move", "Interact", "Back", "Cursor", "Next Week", "Promises", "Underground", "Pause" })
             {
                 InputAction action = asset.FindAction("Player/" + name, true);
                 Assert.IsTrue(HasGroup(action, "Keyboard&Mouse"), name + " needs a keyboard/mouse binding");

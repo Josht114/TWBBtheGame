@@ -135,6 +135,9 @@ namespace Oil.World
             cast.Add(who, figure);
         }
 
+        /// <summary>The model someone on stage is using, or null.</summary>
+        public string ModelOf(string who) => cast.TryGetValue(who, out Figure figure) ? figure.name : null;
+
         public void Hide(string who)
         {
             if (!cast.TryGetValue(who, out Figure figure)) return;

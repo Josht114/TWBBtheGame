@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Oil.Core;
 using Oil.Negotiation;
 using Oil.Simulation;
@@ -27,8 +28,11 @@ namespace Oil.Presentation
         private LandDef land;
         private LandGoal goal;
         private PauseMenu pause;
-        private InputAction cursor;
+        private InputAction cursor, back;
+        private readonly Dictionary<string, System.Action> actions = new Dictionary<string, System.Action>();
+        private readonly List<(InputAction key, string button)> shortcuts = new List<(InputAction, string)>();
         private float cursorDue;
+        private bool wasCovered;
         private int selectedX;
         private int selectedY;
 
@@ -68,10 +72,13 @@ namespace Oil.Presentation
             On("fund-town", () => { if (Game.FundTown()) Log($"You paid for something {names.Get("town")} needed."); Refresh(); });
             On("pipeline", () => { if (Game.BuildPipeline()) Log($"The pipeline is down, with {names.Get("pipeline-partner")} paying the other half."); GameRoot.Instance.Save(); Refresh(); });
             On("underground", () => { map.Underground = !map.Underground; Refresh(); });
-            On("ledger-toggle", () =>
-            {
-                ledger.style.display = ledger.style.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
-            });
+            On("ledger-toggle", ToggleLedger);
+            Shortcut("Next Week", "next-week");
+            Shortcut("Promises", "ledger-toggle");
+            Shortcut("Underground", "underground");
+            Glyph.Mark(root.Q<Button>("pause"), GameRoot.Instance.Controls.FindAction("Pause", true));
+            root.Q("cursor-hint").Insert(0, new Glyph(cursor));
+            back = GameRoot.Instance.Controls.FindAction("Back", true);
             On("ask", AskAround);
             On("survey", () => { Game.Survey(Selected); Refresh(); });
             On("buy", () => { Game.BuyListed(Selected); Refresh(); });
@@ -92,11 +99,46 @@ namespace Oil.Presentation
 
         private TractDef Selected => Game.Map.At(selectedX, selectedY);
 
-        private void On(string button, System.Action action) => root.Q<Button>(button).clicked += action;
+        private bool LedgerOpen => ledger.style.display == DisplayStyle.Flex;
+
+        private void On(string button, System.Action action)
+        {
+            root.Q<Button>(button).clicked += action;
+            actions.Add(button, action);
+        }
+
+        private void Shortcut(string actionName, string button)
+        {
+            InputAction key = GameRoot.Instance.Controls.FindAction(actionName, true);
+            shortcuts.Add((key, button));
+            Glyph.Mark(root.Q<Button>(button), key);
+        }
+
+        private void ToggleLedger()
+        {
+            ledger.style.display = LedgerOpen ? DisplayStyle.None : DisplayStyle.Flex;
+            Button pay = ledger.Query<Button>().Where(b => b.enabledSelf).First();
+            if (LedgerOpen && pay != null) pay.Focus();
+            else root.Q<Button>("ledger-toggle").Focus();
+        }
 
         private void Update()
         {
-            if (pitchPanel.IsOpen || pause.IsOpen) return;
+            // On the frame a menu closes, the press belongs to the menu.
+            bool covered = pause.IsOpen;
+            if (covered || wasCovered)
+            {
+                wasCovered = covered;
+                return;
+            }
+            if (pitchPanel.IsOpen)
+            {
+                if (back.WasPressedThisFrame()) pitchPanel.Back();
+                return;
+            }
+            if (LedgerOpen && back.WasPressedThisFrame()) ToggleLedger();
+            foreach ((InputAction key, string button) in shortcuts)
+                if (key.WasPressedThisFrame() && root.Q<Button>(button).enabledInHierarchy) actions[button]();
             MoveCursor();
             Mouse mouse = Mouse.current;
             if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
@@ -170,10 +212,16 @@ namespace Oil.Presentation
             map.Refresh();
             map.ShowSelection(selectedX, selectedY);
 
-            root.Q<Label>("status").text = $"Week {state.week}    Cash {LandText.Money(state.cashCents)}"
-                + (state.debtCents > 0 ? $"    Debt {LandText.Money(state.debtCents)}" : "");
-            root.Q<Label>("mood").text = text.Trust(state.townTrust) + "\n" + text.Influence(state.influence) + "\n" + text.Son(state);
-            root.Q<Button>("underground").text = map.Underground ? "Surface" : "Underground";
+            root.Q<Label>("week").text = $"Week {state.week}";
+            root.Q<Label>("cash").text = LandText.Money(state.cashCents);
+            root.Q<Label>("wells").text = state.wells.Count(w => !w.capped).ToString();
+            root.Q<Label>("debt").text = $"{LandText.Money(state.debtCents)} owed";
+            root.Q("debt-chip").style.display = state.debtCents > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            root.Q<Label>("trust").text = text.Trust(state.townTrust);
+            root.Q<Label>("influence").text = text.Influence(state.influence);
+            root.Q<Label>("son").text = text.Son(state);
+            root.Q<Button>("underground").text = map.Underground ? "Surface" : "Below";
+            UiArt.Set(root.Q("underground-icon"), "icon-", map.Underground ? "surface" : "underground");
 
             int since = GameRoot.Instance.State.landGoalStartWeek;
             bool met = goal.IsMet(Game, since);
@@ -203,6 +251,7 @@ namespace Oil.Presentation
             bool listed = tract.sale == SaleKind.ListedPrice;
             long asking = listed ? Game.ListedPriceCents(tract) : LandGame.Cents(tract.askingDollars);
 
+            UiArt.Set(root.Q("tract-portrait"), "portrait-", tractState.owned ? "oilman" : tract.ownerId);
             root.Q<Label>("tract-name").text = names.Get(tract.ownerId) + (tractState.owned ? " (yours)" : "");
 
             var lines = new List<string>();
@@ -244,10 +293,19 @@ namespace Oil.Presentation
             element.SetEnabled(usable);
         }
 
+        private static Label Note(string text)
+        {
+            var note = new Label(text);
+            note.AddToClassList("ledger-text");
+            return note;
+        }
+
         private void RefreshLedger()
         {
             var list = ledger.Q<ScrollView>("promises");
+            var settled = ledger.Q<ScrollView>("settled");
             list.Clear();
+            settled.Clear();
             int open = 0;
             foreach (PromiseState promise in Game.State.promises)
             {
@@ -268,9 +326,10 @@ namespace Oil.Presentation
                     pay.SetEnabled(Game.State.cashCents >= promise.costCents);
                     row.Add(pay);
                 }
-                list.Add(row);
+                (promise.status == PromiseStatus.Open ? list : settled).Add(row);
             }
-            if (Game.State.promises.Count == 0) list.Add(new Label("You owe nobody anything.") { name = "no-promises" });
+            if (open == 0) list.Add(Note("You owe nobody anything."));
+            if (open == Game.State.promises.Count) settled.Add(Note("Nothing yet."));
             root.Q<Button>("ledger-toggle").text = $"Promises ({open})";
         }
     }

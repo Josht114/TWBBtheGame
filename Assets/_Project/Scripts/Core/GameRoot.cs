@@ -34,6 +34,7 @@ namespace Oil.Core
         public SaveData State { get; private set; }
         public ChapterDef CurrentChapter { get; private set; }
         public bool HasSave => saves.HasSave;
+        public ActiveInput Input { get; private set; }
 
         private void Awake()
         {
@@ -49,6 +50,7 @@ namespace Oil.Core
             if (SaveDirectoryOverride == null) GameSettings.Load();
             ApplySettings();
             controls.Enable();
+            Input = gameObject.AddComponent<ActiveInput>();
         }
 
         private void OnDestroy()

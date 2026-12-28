@@ -336,7 +336,9 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 
 **Audio:** wind, wood and machinery first; music sparse and dissonant, all original. Work rhythms feed into the score. The final cue may use a licensed or newly made recording of the Brahms.
 
-**Interface:** a ledger book for money, land and promises. Little on-screen display during story scenes.
+**Interface:** a ledger book for promises, framed portraits of whoever is speaking, a pressure gauge for drilling, and icons beside actions. Little on-screen display during story scenes. `Tools/Blender/build_ui.py` renders all of it from the game's own models and palette, so a changed character gets a matching portrait.
+
+**Gamepad:** the whole game can be played without a keyboard or mouse. Something is always selected in menus, B always goes back, the land map has shortcut buttons, and prompts show the buttons of the device in use.
 
 **Accessibility**
 
@@ -473,8 +475,9 @@ About 20 minutes, covering the end of chapter 3 and chapter 4.
 
 1. Play it by hand from start to finish. Automated players finish it, but they cannot judge pacing, difficulty or feeling.
 2. Playtest with at least 5 people (milestone 2), asking the questions in section 11, then watch someone new finish it unaided (milestone 6).
-3. Consult deaf players and a fluent signer on H.W.'s scenes. Signing is currently described in words, not animated.
-4. Replace the generated art and synthesised sound where it matters most: faces, the gusher, music. No voice acting is recorded, and the final cue is not the Brahms.
+3. Try it on real controllers. Gamepad play is tested with a simulated one, so vibration strength and PlayStation symbols are unconfirmed.
+4. Consult deaf players and a fluent signer on H.W.'s scenes. Signing is currently described in words, not animated.
+5. Replace the generated art and synthesised sound where it matters most: faces, the gusher, music. No voice acting is recorded, and the final cue is not the Brahms.
 
 **Differences from the plan above**
 
@@ -482,4 +485,5 @@ About 20 minutes, covering the end of chapter 3 and chapter 4.
 - Henry does not replace H.W. in pitches. While H.W. is away, the family-man approach is simply unavailable.
 - The church's Influence is shown on the land screen and makes owners more suspicious, but it does not change how full the church looks.
 - The town does not visibly grow on the land map. Promises kept appear in 1927 only through the school.
+- The interface uses Unity's default font. A period font needs choosing and a licence that allows games.
 - Frame rate has not been measured on a mid-range PC.

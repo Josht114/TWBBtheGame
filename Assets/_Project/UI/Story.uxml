@@ -1,24 +1,33 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Art.uss" />
     <Style src="Game.uss" />
     <ui:VisualElement name="surface" class="fill" />
     <ui:VisualElement name="haze" class="fill haze" picking-mode="Ignore" />
     <ui:Label name="caption" class="caption" picking-mode="Ignore" />
-    <ui:Label name="prompt" class="prompt" />
+    <ui:VisualElement name="prompt" class="prompt">
+        <ui:Label name="prompt-text" class="prompt-text" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:VisualElement name="task" class="task" picking-mode="Ignore">
-        <ui:Label name="task-name" class="heading" picking-mode="Ignore" />
-        <ui:VisualElement class="task-bar" picking-mode="Ignore">
+        <ui:VisualElement class="task-title" picking-mode="Ignore">
+            <ui:VisualElement name="task-icon" class="icon" picking-mode="Ignore" />
+            <ui:Label name="task-name" class="heading" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="task-bar" class="task-bar" picking-mode="Ignore">
             <ui:VisualElement name="task-band" class="task-band" picking-mode="Ignore" />
             <ui:VisualElement name="task-marker" class="task-marker" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement class="task-progress" picking-mode="Ignore">
             <ui:VisualElement name="task-fill" class="task-fill" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Label name="task-hint" class="text" picking-mode="Ignore" />
+        <ui:VisualElement name="task-hint-row" class="task-title" picking-mode="Ignore">
+            <ui:Label name="task-hint" class="text" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="dialogue" class="dialogue" picking-mode="Ignore">
+        <ui:VisualElement name="portrait" class="portrait" picking-mode="Ignore"><ui:VisualElement class="portrait-frame" picking-mode="Ignore" /></ui:VisualElement>
         <ui:Label name="speaker" class="speaker" picking-mode="Ignore" />
         <ui:Label name="line" class="line" picking-mode="Ignore" />
-        <ui:Label name="continue-key" class="continue-key" picking-mode="Ignore" />
+        <ui:VisualElement name="continue-key" class="continue-key" picking-mode="Ignore" />
     </ui:VisualElement>
     <ui:VisualElement name="choices" class="story-choices" picking-mode="Ignore" />
     <ui:VisualElement name="fade" class="fill fade" picking-mode="Ignore" />

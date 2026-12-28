@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace Oil.Tests.PlayMode
 {
@@ -22,6 +23,7 @@ namespace Oil.Tests.PlayMode
             // Batch mode never has focus, and unfocused input is ignored by default.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            Application.runInBackground = true;
             keyboard = InputSystem.AddDevice<Keyboard>();
             gamepad = InputSystem.AddDevice<Gamepad>();
             yield return driver.Open();
@@ -32,9 +34,10 @@ namespace Oil.Tests.PlayMode
         public IEnumerator TearDown()
         {
             InputSystem.RemoveDevice(keyboard);
-            InputSystem.RemoveDevice(gamepad);
+            if (gamepad.added) InputSystem.RemoveDevice(gamepad);
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.ResetAndDisableNonBackgroundDevices;
             InputSystem.settings.editorInputBehaviorInPlayMode = default;
+            Application.runInBackground = false;
             yield return driver.Close();
         }
 
@@ -115,7 +118,143 @@ namespace Oil.Tests.PlayMode
             Assert.AreNotEqual(before, Selected());
         }
 
+        /// <summary>The editor's menus ignore gamepads unless its window is in front. A built player has no such limit.</summary>
+        private static void NeedsFocus()
+        {
+            if (Application.isEditor && !Application.isFocused) Assert.Ignore("Run this in a player: -testPlatform StandaloneWindows64");
+        }
+
+        private IEnumerator Tap(GamepadButton button)
+        {
+            InputSystem.QueueStateEvent(gamepad, new GamepadState(button));
+            yield return new WaitForSecondsRealtime(0.1f);
+            InputSystem.QueueStateEvent(gamepad, new GamepadState());
+            yield return new WaitForSecondsRealtime(0.1f);
+        }
+
+        private static string Focused() => (GameDriver.Root.focusController.focusedElement as VisualElement)?.name;
+
+        private static bool Visible(string name) => GameDriver.Root.Q(name).resolvedStyle.display != DisplayStyle.None;
+
+        [UnityTest]
+        public IEnumerator Gamepad_AloneStartsAGame()
+        {
+            NeedsFocus();
+            yield return GameDriver.Boot();
+            // There is a save from SetUp, so Continue comes first.
+            Assert.AreEqual("continue", Focused());
+            yield return Tap(GamepadButton.DpadDown);
+            Assert.AreEqual("new-game", Focused());
+            yield return Tap(GamepadButton.South);
+            Assert.AreEqual("begin", Focused());
+            yield return Tap(GamepadButton.East);
+            Assert.AreEqual("new-game", Focused(), "B goes back");
+            yield return Tap(GamepadButton.South);
+            yield return Tap(GamepadButton.South);
+            yield return GameDriver.Until(() => GameDriver.Scene == GameRoot.StoryScene, 5, "the story to open");
+        }
+
+        [UnityTest]
+        public IEnumerator Gamepad_PausesChangesSettingsAndResumes_WithoutSkippingALine()
+        {
+            NeedsFocus();
+            GameRoot.Instance.StartChapter(GameRoot.Instance.Catalog.Chapters[2]);
+            yield return GameDriver.Settle();
+            yield return WaitFor(Waiting.Line);
+            string line = GameDriver.Story.LineText;
+            yield return Tap(GamepadButton.Start);
+            Assert.AreEqual("resume", Focused());
+            yield return Tap(GamepadButton.DpadDown);
+            yield return Tap(GamepadButton.South);
+            Assert.AreEqual("text-size", Focused());
+            yield return Tap(GamepadButton.DpadDown);
+            yield return Tap(GamepadButton.South);
+            Assert.IsTrue(GameSettings.NoTiming);
+            for (int i = 0; i < 4; i++) yield return Tap(GamepadButton.DpadDown);
+            Assert.AreEqual("volume", Focused());
+            yield return Tap(GamepadButton.DpadLeft);
+            Assert.Less(GameSettings.Volume, 0.8f);
+            yield return Tap(GamepadButton.East);
+            Assert.AreEqual(0f, Time.timeScale, "B closes the settings but not the pause menu");
+            Assert.AreEqual("resume", Focused());
+            yield return Tap(GamepadButton.South);
+            Assert.AreEqual(1f, Time.timeScale);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(line, GameDriver.Story.LineText, "resuming must not also continue");
+        }
+
+        [UnityTest]
+        public IEnumerator Gamepad_RunsTheLandMap()
+        {
+            NeedsFocus();
+            yield return GameDriver.OpenLand("weeks=9");
+            LandScreen land = GameDriver.Land;
+            int week = land.Game.State.week;
+            yield return Tap(GamepadButton.North);
+            Assert.AreEqual(week + 1, land.Game.State.week);
+            yield return Tap(GamepadButton.West);
+            Assert.IsTrue(Visible("ledger"));
+            yield return Tap(GamepadButton.East);
+            Assert.IsFalse(Visible("ledger"));
+            land.Select(9, 6);
+            GameDriver.Root.Q<Button>("pitch-fair").Focus();
+            yield return Tap(GamepadButton.South);
+            Assert.IsTrue(Visible("pitch"));
+            StringAssert.StartsWith("approach-", Focused());
+            yield return Tap(GamepadButton.South);
+            yield return Tap(GamepadButton.East);
+            Assert.AreEqual("pitch-leave", Focused(), "B points at the way out first");
+            yield return Tap(GamepadButton.South);
+            Assert.IsFalse(Visible("pitch"));
+            yield return null;
+            Assert.IsTrue(MenuFocus.Usable((VisualElement)GameDriver.Root.focusController.focusedElement));
+        }
+
+        [UnityTest]
+        public IEnumerator Gamepad_ButtonsCanBeSwapped()
+        {
+            NeedsFocus();
+            yield return GameDriver.OpenLand("weeks=9");
+            yield return Tap(GamepadButton.Start);
+            GameDriver.Click("open-settings");
+            yield return null;
+            GameDriver.Root.Q<Button>("key-Gamepad-Next-Week").Focus();
+            yield return Tap(GamepadButton.South);
+            yield return Tap(GamepadButton.West);
+            yield return new WaitForSecondsRealtime(0.2f);
+            InputActionAsset controls = GameRoot.Instance.Controls;
+            StringAssert.EndsWith("buttonWest", PadPath(controls, "Next Week"));
+            StringAssert.EndsWith("buttonNorth", PadPath(controls, "Promises"));
+            GameDriver.Click("reset-keys");
+            StringAssert.EndsWith("buttonNorth", PadPath(controls, "Next Week"));
+        }
+
+        private static string PadPath(InputActionAsset controls, string action)
+        {
+            foreach (InputBinding binding in controls.FindAction(action).bindings)
+                if (binding.groups == "Gamepad") return binding.effectivePath;
+            return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Gamepad_PromptsFollowTheDevice_AndUnpluggingPauses()
+        {
+            yield return WaitFor(Waiting.Walk);
+            VisualElement glyph = GameDriver.Root.Q("prompt").Q(className: "glyph");
+            yield return Tap(GamepadButton.DpadUp);
+            Assert.IsTrue(glyph.ClassListContains("glyph-pad-south"));
+            Keys(Key.W);
+            yield return new WaitForSecondsRealtime(0.1f);
+            Keys();
+            Assert.IsTrue(glyph.ClassListContains("glyph-key"));
+            yield return Tap(GamepadButton.DpadUp);
+            InputSystem.RemoveDevice(gamepad);
+            yield return null;
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(Visible("pause-menu"));
+        }
+
         private static string Selected() =>
-            UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Label>(GameDriver.Root, "tract-name").text;
+            GameDriver.Root.Q<Label>("tract-name").text;
     }
 }
