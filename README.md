@@ -1,6 +1,6 @@
 # TWBB the Game
 
-A story-driven oil-empire game made with Unity **6000.4.3f1**. In early development: the weekly land and oil loop is playable in grey boxes (milestone 1). See `GAME_PLAN.md` for the design.
+A story-driven oil-empire game made with Unity **6000.4.3f1**. The whole story, nine chapters from 1898 to 1927, can be played from New Game to the credits. Art and sound are simple but complete; nobody outside development has tested it yet. See `GAME_PLAN.md` for the design and what is left.
 
 ## Setup
 
@@ -8,35 +8,45 @@ A story-driven oil-empire game made with Unity **6000.4.3f1**. In early developm
 2. Open the project folder in Unity Hub. The first import takes a few minutes.
 3. Open `Assets/_Project/Scenes/Boot.unity` and press Play.
 
-## Playing the current build
+## Controls
 
-Choose **New Game**, then **Next chapter** to reach the land map.
+| | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move, choose, hands-on work | WASD or arrow keys | Left stick |
+| Interact, continue, confirm | E, Space, Enter or click | A |
+| Map cursor | Click, or I J K L | Right stick |
+| Pause | Escape | Start |
 
-1. Click a property. Ask the neighbours what its owner needs, then make an offer. Others sell at a listed price.
-2. Click a spot on your land and drill. There is one rig, so one well a week.
-3. Press **Next week**. The game saves every week.
-4. Check **Promises** for what you owe, and **Underground** for surveyed oil.
+Settings has larger text, work without timing, summaries of the most violent scenes, sound captions, volume and key rebinding.
 
-All balance numbers, properties and pitch lines are in `Assets/_Project/Data/OilCountry.asset`.
+**On the land map:** ask the neighbours what an owner needs, make an offer, drill (one well a week), then press **Next week**. When the objective at the top is done, press **Continue the story**.
 
 ## Layout
 
 | Folder | Contents |
 | --- | --- |
 | `Assets/_Project/Scripts` | One folder and assembly per module |
-| `Assets/_Project/Data` | Chapters, controls, and all character and place names |
-| `Assets/_Project/Tests` | EditMode (logic, content) and PlayMode (chapter flow) |
-| `Assets/Sandbox` | The original coin prototype, to be deleted after milestone 1 |
+| `Assets/_Project/Dialogue` | The story, one Ink file per chapter |
+| `Assets/_Project/Data` | Names, controls, land and balance (`OilCountry`), and every location (`Sets.txt`) |
+| `Assets/_Project/Art` | Generated models and palette |
+| `Assets/_Project/Tests` | EditMode (rules, content, story) and PlayMode (real scenes and input) |
+| `Tools/Blender` | The script that makes every model |
 
-`Simulation` and `Negotiation` are plain C# and cannot reference UnityEngine.
+`Simulation`, `Negotiation` and `Interaction` are plain C# and cannot reference UnityEngine.
+
+## Changing things
+
+- **Dialogue and staging:** edit the `.ink` files. Lines starting with `>>>` are stage directions; `StoryScreen.Perform` lists them all.
+- **Locations:** edit `Sets.txt`; its first lines explain the format.
+- **Names:** edit `NameTable` only. Nothing else spells them out.
+- **Models:** edit `Tools/Blender/build_assets.py`, then run it. Don't edit the FBX files, because the script overwrites them. Add new models to `Data/ArtLibrary`.
+
+```
+blender --background --factory-startup --python Tools/Blender/build_assets.py
+```
+
+Never change a chapter's id after release, because saves refer to it.
 
 ## Tests
 
-In Unity: **Window > General > Test Runner**, then run EditMode and PlayMode.
-
-## Adding a chapter
-
-1. Create the scene and add it to the build's scene list.
-2. Create a chapter asset (**Create > Oil > Chapter**) and add it to `Data/ChapterCatalog`.
-
-Never change a chapter's id after release, because saves refer to it.
+In Unity: **Window > General > Test Runner**, then run EditMode and PlayMode. EditMode plays the story 150 times with random choices, so it catches most writing and staging mistakes.

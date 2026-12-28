@@ -14,4 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Oil.Core::Oil.Core.ChapterCatalog
   chapters:
   - {fileID: 11400000, guid: 1bf1d10cdb1f1794c8b9c34dae81e54b, type: 2}
+  - {fileID: 11400000, guid: c274f22891d137345999ee5300e3ef27, type: 2}
   - {fileID: 11400000, guid: 0918395864eefca4a6a3fda41231281e, type: 2}
+  - {fileID: 11400000, guid: f943e3fba66ef8f40ae101e0c973655e, type: 2}
+  - {fileID: 11400000, guid: 007d101740e05a24db99eb6f1099ef89, type: 2}
+  - {fileID: 11400000, guid: 24b805d64f74b2f4090eec30bc0b9e1a, type: 2}
+  - {fileID: 11400000, guid: 6f01d66b4e648c94b962b0a3a8d3a51f, type: 2}
+  - {fileID: 11400000, guid: 9139fc699139f1c44842b047acbca70c, type: 2}
+  - {fileID: 11400000, guid: ce4e868ea8d1e024f915d974bfe3f275, type: 2}

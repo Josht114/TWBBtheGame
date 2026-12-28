@@ -43,10 +43,11 @@ namespace Oil.Negotiation
             Interest = Clamp(person.interest + (lowOffer ? tuning.lowOfferInterest : 0));
             // A town that has stopped trusting you starts every conversation warier.
             int distrust = Math.Max(0, 50 - game.State.townTrust) / 2;
+            int preached = Math.Max(0, game.State.influence - 20) / 5;
             int history = game.TractState(tract).failedPitches * tuning.suspicionPerFailedPitch;
             // Always leave room for at least one exchange.
             Suspicion = Math.Min(tuning.suspicionToEnd - 10,
-                Clamp(person.suspicion + distrust + history + (lowOffer ? tuning.lowOfferSuspicion : 0)));
+                Clamp(person.suspicion + distrust + preached + history + (lowOffer ? tuning.lowOfferSuspicion : 0)));
         }
 
         public static long OpeningPrice(TractDef tract, PitchTuning tuning, bool lowOffer) =>
@@ -89,7 +90,7 @@ namespace Oil.Negotiation
         {
             if (Outcome != PitchOutcome.Open) return false;
             if (approach == Approach.PlainTalk) return game.State.contempt < tuning.contemptBlocksPlainTalk;
-            if (approach == Approach.FamilyMan) return game.State.kinship >= KinshipToHelp;
+            if (approach == Approach.FamilyMan) return !game.State.sonAway && game.State.kinship >= KinshipToHelp;
             if (approach == Approach.RaiseOffer) return game.State.cashCents >= PriceCents + RaiseCents;
             return !IsPromise(approach, out PromiseKind kind) || !promises.Contains(kind);
         }

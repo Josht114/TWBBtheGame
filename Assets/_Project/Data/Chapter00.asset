@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Oil.Core::Oil.Core.ChapterDef
   id: chapter-00
   title: The Shaft, 1898
-  sceneName: Chapter00_Shaft
+  story: {fileID: 6231892579173505729, guid: b98fea8f279e20e47864d8e421ce63a3, type: 3}

@@ -15,19 +15,19 @@ namespace Oil.Tests.EditMode
             AssetDatabase.LoadAssetAtPath<T>($"Assets/_Project/Data/{name}.asset");
 
         [Test]
-        public void Chapters_HaveUniqueIdsAndScenesInTheBuild()
+        public void Chapters_AreCompleteAndScenesAreInTheBuild()
         {
             var chapters = Load<ChapterCatalog>("ChapterCatalog").Chapters;
-            Assert.IsNotEmpty(chapters);
+            Assert.AreEqual(9, chapters.Count);
             CollectionAssert.AllItemsAreUnique(chapters.Select(c => c.Id));
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled)
                 .Select(s => Path.GetFileNameWithoutExtension(s.path)).ToList();
             foreach (ChapterDef chapter in chapters)
             {
                 Assert.IsNotEmpty(chapter.Title);
-                CollectionAssert.Contains(scenes, chapter.SceneName);
+                Assert.IsNotEmpty(chapter.StoryJson, chapter.Id);
             }
-            Assert.AreEqual(GameRoot.BootScene, scenes[0], "Boot must be the first scene.");
+            CollectionAssert.AreEqual(new[] { GameRoot.BootScene, GameRoot.StoryScene, GameRoot.LandScene }, scenes);
         }
 
         [Test]

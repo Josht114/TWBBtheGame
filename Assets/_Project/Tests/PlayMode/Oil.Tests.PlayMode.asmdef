@@ -9,7 +9,11 @@
         "Unity.Cinemachine",
         "Unity.Timeline",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Oil.Narrative",
+        "Oil.World",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

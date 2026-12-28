@@ -3,7 +3,8 @@
     "rootNamespace": "Oil.Narrative",
     "references": [
         "Oil.Core",
-        "Oil.Simulation"
+        "Oil.Simulation",
+        "Ink-Libraries"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

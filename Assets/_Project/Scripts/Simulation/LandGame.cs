@@ -59,8 +59,46 @@ namespace Oil.Simulation
             return true;
         }
 
+        private int Distrust => Math.Max(0, 50 - State.townTrust);
+
+        /// <summary>People charge more to someone they do not trust.</summary>
+        public long ListedPriceCents(TractDef tract) =>
+            Cents(tract.askingDollars) * (100 + Distrust * Tuning.landPricePerDistrust) / 100;
+
+        public bool WillSell => State.townTrust >= Tuning.trustToSell;
+
         public bool BuyListed(TractDef tract) =>
-            tract.sale == SaleKind.ListedPrice && Acquire(tract, Cents(tract.askingDollars));
+            tract.sale == SaleKind.ListedPrice && WillSell && Acquire(tract, ListedPriceCents(tract));
+
+        public long WellWeeklyCostCents => Cents(Tuning.wellWeeklyCostDollars) * (100 + Distrust * Tuning.crewCostPerDistrust) / 100;
+
+        public bool CanFundTown => State.lastFundWeek != State.week && State.townTrust < 100
+            && State.cashCents >= Cents(Tuning.fundTownDollars);
+
+        /// <summary>Buys back a little goodwill, so no reputation is beyond repair.</summary>
+        public bool FundTown()
+        {
+            if (!CanFundTown) return false;
+            Spend(Cents(Tuning.fundTownDollars));
+            State.lastFundWeek = State.week;
+            ChangeTrust(Tuning.trustForFunding);
+            return true;
+        }
+
+        public bool BuildPipeline()
+        {
+            if (State.pipelineBuilt || !Spend(Cents(Tuning.pipelineDollars))) return false;
+            State.pipelineBuilt = true;
+            return true;
+        }
+
+        /// <summary>Jumps to 1927 while the company goes on pumping.</summary>
+        public void SkipTo1927()
+        {
+            if (State.skippedWeeks > 0) return;
+            State.field.SkipYears(Tuning.weeksTo1927, State.wells, Map.Holdout, Tuning);
+            State.skippedWeeks = Tuning.weeksTo1927;
+        }
 
         /// <summary>Transfers land once a price is agreed, by listing or by pitch.</summary>
         public bool Acquire(TractDef tract, long priceCents)
@@ -102,7 +140,7 @@ namespace Oil.Simulation
             if (!CanDrill(x, y)) return false;
             Spend(Cents(Tuning.wellCostDollars));
             State.lastDrillWeek = State.week;
-            State.wells.Add(new WellState { x = x, y = y });
+            State.wells.Add(new WellState { x = x, y = y, drilledWeek = State.week });
             return true;
         }
 
@@ -112,6 +150,7 @@ namespace Oil.Simulation
             WellState well = WellAt(x, y);
             if (well == null || well.capped) return false;
             well.capped = true;
+            well.cappedWeek = State.week;
             well.lastBarrels = 0;
             return true;
         }
@@ -136,16 +175,15 @@ namespace Oil.Simulation
             if (promise.status != PromiseStatus.Open || !Spend(promise.costCents)) return false;
             promise.status = PromiseStatus.Kept;
             ChangeTrust(Tuning.trustForKeptPromise);
+            State.ChangeInfluence(Tuning.influenceForKeptPromise);
             return true;
         }
 
         // --- Relationships ---
 
-        public void ChangeTrust(int amount) => State.townTrust = Clamp(State.townTrust + amount);
-        public void ChangeKinship(int amount) => State.kinship = Clamp(State.kinship + amount);
-        public void ChangeContempt(int amount) => State.contempt = Clamp(State.contempt + amount);
-
-        private static int Clamp(int value) => Math.Max(0, Math.Min(100, value));
+        public void ChangeTrust(int amount) => State.ChangeTrust(amount);
+        public void ChangeKinship(int amount) => State.ChangeKinship(amount);
+        public void ChangeContempt(int amount) => State.ChangeContempt(amount);
 
         // --- Time ---
 
@@ -172,7 +210,7 @@ namespace Oil.Simulation
 
             report.barrels = (int)(unitsSold / OilField.UnitsPerBarrel);
             report.incomeCents = unitsSold * Tuning.oilPriceCents / OilField.UnitsPerBarrel;
-            report.costCents = running * Cents(Tuning.wellWeeklyCostDollars);
+            report.costCents = running * WellWeeklyCostCents;
             State.cashCents += report.incomeCents - report.costCents;
 
             SettleDebt(report);
@@ -220,6 +258,7 @@ namespace Oil.Simulation
                     || State.week <= promise.dueWeek) continue;
                 promise.status = PromiseStatus.Broken;
                 ChangeTrust(Tuning.trustForBrokenPromise);
+                State.ChangeInfluence(Tuning.influenceForBrokenPromise);
                 report.Add(WeekEventKind.PromiseBroken, promise);
             }
         }

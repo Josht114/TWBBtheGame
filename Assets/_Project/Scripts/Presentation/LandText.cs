@@ -59,7 +59,18 @@ namespace Oil.Presentation
             return $"{town} crosses the street.";
         }
 
-        public string Kinship(int kinship)
+        public string Influence(int influence)
+        {
+            string preacher = names.Get("preacher");
+            if (influence >= 60) return $"{preacher}'s church is full, and it prays about you.";
+            if (influence >= 35) return $"{preacher}'s church is growing.";
+            return $"{preacher} preaches to a few families.";
+        }
+
+        public string Son(SimulationState state) =>
+            state.sonAway ? $"{names.Get("son")} is at the school in San Francisco." : Kinship(state.kinship);
+
+        private string Kinship(int kinship)
         {
             string son = names.Get("son");
             if (kinship >= 70) return $"{son} walks beside you.";

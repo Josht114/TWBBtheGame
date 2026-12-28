@@ -3,7 +3,7 @@
     "rootNamespace": "Oil.World",
     "references": [
         "Oil.Core",
-        "Oil.Interaction",
+        "Oil.Simulation",
         "Unity.Cinemachine"
     ],
     "includePlatforms": [],

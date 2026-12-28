@@ -63,3 +63,37 @@ MonoBehaviour:
     displayName: Hester Blount
   - id: neighbour-10
     displayName: August Renner
+  - id: oilman-short
+    displayName: Harrow
+  - id: preacher-short
+    displayName: Amos
+  - id: informant-short
+    displayName: Peter
+  - id: rancher-short
+    displayName: Josiah
+  - id: daughter-short
+    displayName: Ruth
+  - id: holdout-short
+    displayName: Tull
+  - id: associate-short
+    displayName: Colby
+  - id: rival-agent-short
+    displayName: Langham
+  - id: worker
+    displayName: Driller
+  - id: worker2
+    displayName: Roughneck
+  - id: townsman
+    displayName: Townsman
+  - id: townswoman
+    displayName: Townswoman
+  - id: elder
+    displayName: Mrs. Abernathy
+  - id: interpreter
+    displayName: Interpreter
+  - id: butler
+    displayName: Pell
+  - id: clerk
+    displayName: Clerk
+  - id: conductor
+    displayName: Conductor

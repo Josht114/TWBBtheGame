@@ -3,7 +3,9 @@
     "rootNamespace": "Oil.Core",
     "references": [
         "Oil.Simulation",
-        "Oil.Negotiation"
+        "Oil.Negotiation",
+        "Ink",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

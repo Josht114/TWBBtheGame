@@ -20,6 +20,14 @@ namespace Oil.Simulation
         public int townTrust = 50;
         public int kinship = 60;
         public int contempt = 20;
+        /// <summary>How much the church has grown at the player's expense.</summary>
+        public int influence = 20;
+        /// <summary>The boy cannot help while he is away.</summary>
+        public bool sonAway;
+        public bool pipelineBuilt;
+        public int lastFundWeek = -1;
+        /// <summary>Weeks between the last played week and 1927, once the story has jumped there.</summary>
+        public int skippedWeeks;
         public int lastAskWeek = -1;
         public int lastDrillWeek = -1;
         public int holdoutCluesGiven;
@@ -29,6 +37,13 @@ namespace Oil.Simulation
         public List<WellState> wells = new List<WellState>();
         public List<TractState> tracts = new List<TractState>();
         public List<PromiseState> promises = new List<PromiseState>();
+
+        public void ChangeTrust(int amount) => townTrust = Clamp(townTrust + amount);
+        public void ChangeKinship(int amount) => kinship = Clamp(kinship + amount);
+        public void ChangeContempt(int amount) => contempt = Clamp(contempt + amount);
+        public void ChangeInfluence(int amount) => influence = Clamp(influence + amount);
+
+        private static int Clamp(int value) => Math.Max(0, Math.Min(100, value));
     }
 
     [Serializable]
@@ -38,6 +53,10 @@ namespace Oil.Simulation
         public int y;
         public bool capped;
         public int lastBarrels;
+        public int drilledWeek;
+        public int cappedWeek;
+
+        public bool RanIn(int week) => week > drilledWeek && (!capped || week <= cappedWeek);
     }
 
     [Serializable]

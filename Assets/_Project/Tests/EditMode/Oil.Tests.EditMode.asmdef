@@ -9,7 +9,10 @@
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "Oil.Narrative",
+        "Oil.Interaction",
+        "Oil.World"
     ],
     "includePlatforms": [
         "Editor"

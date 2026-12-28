@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Oil.Core::Oil.Core.ChapterDef
   id: chapter-02
   title: The Oilman, 1911
-  sceneName: Chapter02_Land
+  story: {fileID: 6231892579173505729, guid: d6e43ef2b1031e14cb3805645ee3b3ea, type: 3}

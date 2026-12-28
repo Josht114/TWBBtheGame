@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace Oil.Core
@@ -11,9 +12,13 @@ namespace Oil.Core
     public class GameRoot : MonoBehaviour
     {
         public const string BootScene = "Boot";
+        public const string StoryScene = "Story";
+        public const string LandScene = "Land";
 
         [SerializeField] private ChapterCatalog catalog;
         [SerializeField] private NameTable names;
+        [SerializeField] private LandDef land;
+        [SerializeField] private InputActionAsset controls;
 
         private SaveService saves;
 
@@ -24,6 +29,8 @@ namespace Oil.Core
 
         public ChapterCatalog Catalog => catalog;
         public NameTable Names => names;
+        public LandDef Land => land;
+        public InputActionAsset Controls => controls;
         public SaveData State { get; private set; }
         public ChapterDef CurrentChapter { get; private set; }
         public bool HasSave => saves.HasSave;
@@ -39,11 +46,20 @@ namespace Oil.Core
             Instance = this;
             DontDestroyOnLoad(gameObject);
             saves = new SaveService(SaveDirectoryOverride ?? Path.Combine(Application.persistentDataPath, "Saves"));
+            if (SaveDirectoryOverride == null) GameSettings.Load();
+            ApplySettings();
+            controls.Enable();
         }
 
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        public void ApplySettings()
+        {
+            controls.LoadBindingOverridesFromJson(GameSettings.BindingOverrides);
+            AudioListener.volume = GameSettings.Volume;
         }
 
         public void NewGame()
@@ -63,7 +79,8 @@ namespace Oil.Core
                 return false;
             }
             State = loaded;
-            Enter(chapter);
+            CurrentChapter = chapter;
+            SceneManager.LoadScene(string.IsNullOrEmpty(State.landGoal) ? StoryScene : LandScene);
             return true;
         }
 
@@ -71,8 +88,44 @@ namespace Oil.Core
         public void StartChapter(ChapterDef chapter)
         {
             State.chapterId = chapter.Id;
+            State.storyState = "";
+            State.landGoal = "";
+            CurrentChapter = chapter;
             Save();
-            Enter(chapter);
+            SceneManager.LoadScene(StoryScene);
+        }
+
+        /// <summary>Opens the next chapter, or the menu after the last one.</summary>
+        public void FinishChapter()
+        {
+            ChapterDef next = catalog.After(CurrentChapter);
+            if (next != null) StartChapter(next);
+            else ReturnToMenu();
+        }
+
+        /// <summary>Hands over to the land map until the goal is met, then the story picks up from storyState.</summary>
+        public void EnterLand(string goal, string objective, string storyState)
+        {
+            State.storyState = storyState;
+            State.landGoal = goal;
+            State.landObjective = objective;
+            State.landGoalStartWeek = State.simulation.week;
+            Save();
+            SceneManager.LoadScene(LandScene);
+        }
+
+        public void ReturnToStory()
+        {
+            State.landGoal = "";
+            Save();
+            SceneManager.LoadScene(StoryScene);
+        }
+
+        /// <summary>Saves the story so that loading resumes at this point.</summary>
+        public void SaveStory(string storyState)
+        {
+            State.storyState = storyState;
+            Save();
         }
 
         public void Save() => saves.Save(State);
@@ -82,12 +135,6 @@ namespace Oil.Core
             CurrentChapter = null;
             State = null;
             SceneManager.LoadScene(BootScene);
-        }
-
-        private void Enter(ChapterDef chapter)
-        {
-            CurrentChapter = chapter;
-            SceneManager.LoadScene(chapter.SceneName);
         }
     }
 }

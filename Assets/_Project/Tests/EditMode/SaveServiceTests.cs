@@ -69,14 +69,17 @@ namespace Oil.Tests.EditMode
             Assert.AreEqual(1, loaded.simulation.week);
         }
 
-        [Test]
-        public void VersionOneSave_IsUpgraded()
+        [TestCase(1)]
+        [TestCase(2)]
+        public void OlderSave_IsUpgraded(int version)
         {
-            File.WriteAllText(SavePath, "{\"version\":1,\"chapterId\":\"chapter-00\",\"simulation\":{\"week\":3}}");
+            File.WriteAllText(SavePath, "{\"version\":" + version + ",\"chapterId\":\"chapter-00\",\"simulation\":{\"week\":3}}");
             Assert.IsTrue(service.TryLoad(out SaveData loaded));
             Assert.AreEqual(SaveData.CurrentVersion, loaded.version);
             Assert.AreEqual(3, loaded.simulation.week);
             Assert.IsFalse(loaded.simulation.landStarted);
+            Assert.AreEqual("", loaded.storyState);
+            Assert.AreEqual(20, loaded.simulation.influence);
         }
 
         [TestCase("")]

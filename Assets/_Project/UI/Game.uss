@@ -1,5 +1,8 @@
+Button { color: rgb(240, 232, 216); background-color: rgb(66, 53, 38); border-width: 1px; border-color: rgb(104, 85, 60); border-radius: 2px; }
+Button:hover { background-color: rgb(92, 74, 52); }
+Button:disabled { opacity: 0.45; }
 .screen { flex-grow: 1; align-items: center; justify-content: center; }
-.panel { position: absolute; left: 24px; top: 24px; padding: 16px; background-color: rgba(20, 16, 12, 0.85); }
+.panel { position: absolute; left: 24px; top: 24px; padding: 16px; background-color: rgba(20, 16, 12, 0.96); }
 .title { font-size: 44px; color: rgb(232, 214, 180); margin-bottom: 20px; -unity-font-style: bold; }
 .heading { font-size: 24px; color: rgb(232, 214, 180); -unity-font-style: bold; }
 .text { font-size: 18px; color: rgb(214, 204, 188); min-height: 28px; }
@@ -11,14 +14,63 @@
 .land { flex-grow: 1; }
 .wrap { white-space: normal; }
 .spacer { flex-grow: 1; }
-.bar { position: absolute; left: 0; right: 0; top: 0; height: 52px; padding: 0 16px; flex-direction: row; align-items: center; justify-content: space-between; background-color: rgba(20, 16, 12, 0.9); }
-.side { position: absolute; right: 0; top: 52px; bottom: 0; width: 320px; padding: 16px; background-color: rgba(20, 16, 12, 0.85); }
-.log { position: absolute; left: 0; bottom: 0; width: 700px; padding: 8px 16px; background-color: rgba(20, 16, 12, 0.7); }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 52px; padding: 0 16px; flex-direction: row; align-items: center; justify-content: space-between; background-color: rgba(20, 16, 12, 0.96); }
+.side { position: absolute; right: 0; top: 52px; bottom: 0; width: 320px; padding: 16px; background-color: rgba(20, 16, 12, 0.96); }
+.log { position: absolute; left: 0; bottom: 0; width: 700px; padding: 8px 16px; background-color: rgba(20, 16, 12, 0.96); }
 .log .text { font-size: 15px; }
-.ledger { position: absolute; left: 16px; top: 68px; width: 620px; max-height: 340px; padding: 16px; background-color: rgb(38, 31, 24); }
+.ledger { position: absolute; left: 16px; top: 150px; width: 620px; max-height: 340px; padding: 16px; background-color: rgb(38, 31, 24); }
 .ledger-text { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: 16px; color: rgb(214, 204, 188); }
 #no-promises { font-size: 16px; color: rgb(214, 204, 188); }
 .pitch { position: absolute; left: 130px; top: 110px; width: 680px; padding: 24px; background-color: rgb(38, 31, 24); }
 .pitch .text { margin: 10px 0; }
 .choices { flex-direction: row; flex-wrap: wrap; margin-bottom: 12px; }
 .choices .small-button { width: 304px; }
+
+/* Shared overlays */
+.fill { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgb(14, 11, 8); }
+.warning-text { width: 720px; margin: 16px 0 24px 0; }
+.settings-list { width: 720px; max-height: 480px; margin: 12px 0; }
+.setting-row { flex-direction: row; align-items: center; justify-content: space-between; margin: 3px 0; }
+.setting-control { width: 240px; }
+Button:focus { border-color: rgb(255, 209, 77); border-width: 2px; }
+
+/* Story */
+.dialogue { position: absolute; left: 14%; right: 14%; bottom: 36px; padding: 16px 26px 20px 26px; background-color: rgba(14, 11, 8, 0.96); }
+.speaker { font-size: 18px; color: rgb(236, 187, 96); -unity-font-style: bold; margin-bottom: 4px; }
+.line { font-size: 23px; color: rgb(240, 232, 216); white-space: normal; }
+.narration { -unity-font-style: italic; color: rgb(212, 202, 184); }
+.story-choices { position: absolute; left: 22%; right: 22%; bottom: 36px; }
+.choice { min-height: 44px; margin: 4px 0; padding: 8px 18px; font-size: 21px; white-space: normal; -unity-text-align: middle-left; color: rgb(240, 232, 216); background-color: rgb(28, 22, 16); border-width: 2px; border-color: rgba(0, 0, 0, 0); }
+.chosen { border-color: rgb(255, 209, 77); background-color: rgb(62, 47, 30); }
+.caption { position: absolute; left: 24px; top: 20px; padding: 6px 12px; font-size: 18px; color: rgb(240, 232, 216); background-color: rgba(14, 11, 8, 0.96); }
+.prompt { position: absolute; left: 32%; right: 32%; bottom: 48px; min-height: 46px; padding: 10px 16px; font-size: 20px; -unity-text-align: middle-center; color: rgb(226, 216, 198); background-color: rgba(14, 11, 8, 0.96); border-width: 2px; border-color: rgba(0, 0, 0, 0); }
+.near { color: rgb(255, 236, 190); border-color: rgb(255, 209, 77); }
+.task { position: absolute; left: 30%; right: 30%; bottom: 40px; padding: 14px 24px; align-items: center; background-color: rgba(14, 11, 8, 0.96); }
+.task-bar { height: 22px; width: 100%; margin: 8px 0 4px 0; }
+.task-band { position: absolute; top: 0; bottom: 0; background-color: rgb(122, 100, 52); }
+.task-marker { position: absolute; top: -3px; bottom: -3px; width: 6px; margin-left: -3px; background-color: rgb(255, 236, 190); }
+.task-progress { height: 8px; width: 100%; margin-bottom: 8px; background-color: rgb(52, 43, 33); }
+.task-fill { height: 100%; background-color: rgb(236, 187, 96); }
+.fade { background-color: rgb(6, 5, 4); }
+.title-card { align-items: center; justify-content: center; }
+.card { font-size: 52px; color: rgb(240, 226, 196); -unity-text-align: middle-center; text-shadow: 2px 2px 6px rgb(0, 0, 0); }
+.haze { background-color: rgba(60, 74, 92, 0); }
+.deaf .haze { background-color: rgba(60, 74, 92, 0.18); }
+.pause-button { position: absolute; right: 16px; top: 14px; }
+
+/* Larger text */
+.text-size-1 .line { font-size: 29px; }
+.text-size-1 .choice, .text-size-1 .prompt, .text-size-1 .speaker, .text-size-1 .caption { font-size: 25px; }
+.text-size-1 .text, .text-size-1 .ledger-text, .text-size-1 .log .text { font-size: 21px; }
+.text-size-1 .small-button { font-size: 18px; height: 38px; }
+.text-size-2 .line { font-size: 36px; }
+.text-size-2 .choice, .text-size-2 .prompt, .text-size-2 .speaker, .text-size-2 .caption { font-size: 30px; }
+.text-size-2 .text, .text-size-2 .ledger-text, .text-size-2 .log .text { font-size: 23px; }
+.text-size-2 .small-button { font-size: 20px; height: 42px; }
+
+/* Land objective */
+.goal { position: absolute; left: 0; top: 52px; width: 560px; padding: 8px 16px; background-color: rgba(38, 31, 24, 0.96); }
+.goal .text { font-size: 16px; }
+
+.continue-key { position: absolute; right: 14px; bottom: 8px; font-size: 15px; color: rgb(190, 164, 116); }

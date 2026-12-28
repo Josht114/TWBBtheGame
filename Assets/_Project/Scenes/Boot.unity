@@ -150,6 +150,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Oil.Core::Oil.Core.GameRoot
   catalog: {fileID: 11400000, guid: ae7f1dd1776fbdb47aebc1a485793fa6, type: 2}
   names: {fileID: 11400000, guid: cea525f6619d7b848947c13a9a408adb, type: 2}
+  land: {fileID: 11400000, guid: b125e35bf2396b8b493af8fc3867dcee, type: 2}
+  controls: {fileID: -944628639613478452, guid: d273d93a6815ee1489e000d6019155d9, type: 3}
 --- !u!4 &475184091
 Transform:
   m_ObjectHideFlags: 0

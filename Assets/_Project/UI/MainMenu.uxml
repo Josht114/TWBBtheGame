@@ -1,10 +1,18 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Game.uss" />
-    <ui:VisualElement class="screen">
+    <ui:VisualElement name="menu" class="screen">
         <ui:Label text="TWBB the Game" class="title" />
         <ui:Button name="continue" text="Continue" class="menu-button" />
         <ui:Button name="new-game" text="New Game" class="menu-button" />
+        <ui:Button name="open-settings" text="Settings" class="menu-button" />
         <ui:Button name="quit" text="Quit" class="menu-button" />
         <ui:Label name="message" class="text" />
+    </ui:VisualElement>
+    <ui:VisualElement name="warning" class="overlay">
+        <ui:Label text="Before you begin" class="heading" />
+        <ui:Label name="warning-text" class="text wrap warning-text" />
+        <ui:Button name="begin" text="Begin" class="menu-button" />
+        <ui:Button name="begin-summarised" text="Begin, summarising violence" class="menu-button" />
+        <ui:Button name="back" text="Back" class="menu-button" />
     </ui:VisualElement>
 </ui:UXML>

@@ -1,6 +1,6 @@
 # Game Plan: TWBB the Game
 
-Status: D1-D5 accepted as recommended. Milestones 0 and 1 are built; the stop-and-check after milestone 1 is next. Source: `synopsis.txt`. Engine: Unity 6000.4.3f1.
+Status: D1-D5 accepted as recommended. All nine chapters are built and playable from start to finish. What is left needs people: playtests, consultation, and professional art and sound (section 13). Source: `synopsis.txt`. Engine: Unity 6000.4.3f1.
 
 Anything marked **[invented]** is not in the synopsis and is my proposal. Prices and tuning values are starting points to playtest, not historical figures.
 
@@ -164,7 +164,7 @@ So the twist follows from the rules, and placement matters. Two design consequen
 | Derrick | $1,500 |
 | Well running cost | $60/week |
 | Oil price | $0.50/barrel |
-| Pipeline to the coast | $60,000 |
+| Pipeline to the coast | $60,000, half paid by the partner company, so $30,000 for the player |
 
 **Checks**
 
@@ -178,10 +178,10 @@ So the twist follows from the rules, and placement matters. Two design consequen
 |---|---|---|
 | Careful: keeps promises and a cash reserve | $36,000 | 73 |
 | Eager: pays every promise before earning anything | $44,000 | 74 |
-| Greedy: breaks every promise | $74,000 | 5 |
-| Careless: insults people, drills at random | $32,000 | 0 |
+| Greedy: breaks every promise | $46,000 | 5 |
+| Careless: insults people, drills at random | $26,000 | 0 |
 
-**Open balance question:** breaking promises pays about twice as well, because low Town Trust only affects pitches, and most tracts sell at a listed price.
+**What distrust costs:** for every point of Town Trust below 50, listed land costs 2% more and crews cost 1% more. Below 20, nobody will sell at all. Helping the town ($500, once a week) wins back 6 points, so no reputation is beyond repair. Before this, breaking every promise earned $74,000, about twice as much as keeping them. Now the two are nearly equal in money, and differ in the story.
 
 **No bankruptcy dead end:** at zero cash, or with no working well and too little to drill one, a lender adds $2,000 and is owed $2,600. **[invented]**
 
@@ -323,6 +323,15 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 
 **Art:** bleached ochres and black oil in 1911; cold greens and dark wood in 1927. Oil is the only glossy material until the mansion, where everything is.
 
+**Models:** made in Blender by script, not by hand.
+
+- `Tools/Blender/build_assets.py` builds every character, building, machine and prop and exports them to `Assets/_Project/Art/Models`. Change the script and rerun it to change a model.
+- Every model shares one small colour palette texture and at most two materials (matt and glossy), so scenes stay cheap to draw and the whole game can be recoloured in one place.
+- Budgets: characters under 1,500 triangles, props under 500, buildings under 2,000.
+- Characters are built from separate jointed parts and animated in Unity. They have no facial animation, so scenes rely on posture, distance and framing.
+- Each period has its own version of the leads: 1898-1911 and 1927.
+- An artist can replace any model by exporting a file with the same name.
+
 **Camera:** starts close and level, and moves higher and farther away as Contempt grows.
 
 **Audio:** wind, wood and machinery first; music sparse and dissonant, all original. Work rhythms feed into the score. The final cue may use a licensed or newly made recording of the Brahms.
@@ -333,7 +342,7 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 
 - Full subtitles with speaker names, size options and captions for important sounds
 - Remappable controls, hold/toggle options, and a no-timing mode for all physical work
-- Colour-blind-safe underground view using patterns as well as colour
+- Colour-blind-safe underground view: richer ground stands taller as well as darker
 - Content warning at start, with optional skips for the most intense scenes
 - Consult deaf players and a fluent signer on H.W.'s scenes; animate real signs rather than gestures
 
@@ -346,13 +355,14 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 | `CameraFollow` | Keep as a stopgap, then replace with Cinemachine |
 | `PlayerController` | Rewrite: character movement, new Input System |
 | `GameManager` | Split into the services below |
-| `Coin`, `Enemy`, `Main.unity` | Move to a `Sandbox` folder, delete after milestone 1 |
+| `Coin`, `Enemy`, `Main.unity` | Deleted; still in Git history |
 
 ### Packages
 
 | Need | Choice |
 |---|---|
 | Rendering | Universal Render Pipeline |
+| Models | Blender 5.3, run from the command line; FBX into Unity |
 | Input | Input System |
 | Cameras and scenes | Cinemachine and Timeline |
 | Interface | UI Toolkit |
@@ -360,8 +370,6 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 | Tests | Unity Test Framework |
 
 Milestone 0 confirmed that these work with 6000.4.3f1: URP 17.4.0, Input System 1.19.0, Cinemachine 3.1.8, Timeline 1.8.12, Test Framework 1.6.0 and Ink 2.0.0.
-
-The old input system stays enabled alongside the new one until the Sandbox prototype is deleted.
 
 ### Architecture
 
@@ -379,11 +387,11 @@ The old input system stays enabled alongside the new one until the Sandbox proto
 | `World` | Characters, map states, cameras |
 | `Presentation` | Interface, audio, accessibility |
 
-**Main data types:** `ChapterDef`, `TractDef`, `PersonDef`, `ApproachDef`, `PromiseDef`, `WellDef`, `StoryEventDef`, `TuningTable`.
+**How a chapter plays:** its Ink file holds dialogue, choices and stage directions. One scene, `Story`, plays every chapter, building each location from `Data/Sets.txt`. When the story needs land work it opens the `Land` scene with an objective, and carries on when that is met.
 
-**Weekly turn order:** extract, flow, sell, pay costs, check promises, update relationships, choose story event, autosave. The order is fixed so results are repeatable.
+**Weekly turn order:** extract, flow, sell, pay costs, check promises, give clues about the holdout's land, autosave. The order is fixed so results are repeatable.
 
-**Saving:** versioned JSON in Unity's persistent data folder, at chapter starts and week ends. It stores simulation state, story flags and the random seed, never scene objects.
+**Saving:** versioned JSON in Unity's persistent data folder, at chapter starts, scene starts and week ends. It stores simulation state, story flags and the random seed, never scene objects.
 
 ### Folders
 
@@ -393,7 +401,8 @@ Assets/
     Art/  Audio/  Data/  Dialogue/  Prefabs/  Scenes/  UI/
     Scripts/  (one folder and assembly per module)
     Tests/    (EditMode, PlayMode)
-  Sandbox/
+Tools/
+  Blender/    (the script that makes every model)
 ```
 
 ### Testing
@@ -416,12 +425,12 @@ Ordered so that the riskiest questions are answered first. Size is relative.
 | # | Milestone | Size | Done when |
 |---|---|---|---|
 | 0 | **Foundation** (done) | S | URP, packages, folders, tests and Git LFS are in place; an empty chapter loads, saves and reloads |
-| 1 | **Paper-ugly loop** (built) | M | Buy, drill and advance 40 weeks with grey boxes; the drain test passes; two pitches are playable |
-| 2 | **Vertical slice** | L | Section 11 is complete at near-final quality and tested by at least 5 people |
-| 3 | **Little Boston** | XL | Chapters 2-6 playable start to finish with rough art |
-| 4 | **Beginning and end** | L | Chapters 0, 1, 7 and 8 playable; the full story can be finished |
-| 5 | **Content complete** | XL | Final art, audio, dialogue and epilogue variations |
-| 6 | **Polish** | L | Accessibility, balance, performance and bugs; a stranger finishes it unaided |
+| 1 | **Paper-ugly loop** (done) | M | Buy, drill and advance 40 weeks with grey boxes; the drain test passes; two pitches are playable |
+| 2 | **Vertical slice** (built, not playtested) | L | Section 11 is complete at near-final quality and tested by at least 5 people |
+| 3 | **Little Boston** (built) | XL | Chapters 2-6 playable start to finish with rough art |
+| 4 | **Beginning and end** (built) | L | Chapters 0, 1, 7 and 8 playable; the full story can be finished |
+| 5 | **Content complete** (built with generated art and sound) | XL | Blender models in every scene, audio, dialogue and epilogue variations |
+| 6 | **Polish** (partly: needs playtests) | L | Accessibility, balance, performance and bugs; a stranger finishes it unaided |
 
 **Stop-and-check points**
 
@@ -458,10 +467,19 @@ About 20 minutes, covering the end of chapter 3 and chapter 4.
 
 **Never cut:** the drain mechanic, the Pitch, leaving H.W. at the gusher, the mirrored confessions.
 
-## 13. Next steps
+## 13. What is left
 
-1. Play 40 weeks of milestone 1 and answer the check in section 10: is the loop interesting without story?
-2. Decide how a town that distrusts you should cost you (section 4.6).
-3. Start milestone 2, the vertical slice.
+**Needs people**
 
-Not in milestone 1, by design: hands-on drilling, the pipeline, church Influence, story scenes, and gamepad control of the map.
+1. Play it by hand from start to finish. Automated players finish it, but they cannot judge pacing, difficulty or feeling.
+2. Playtest with at least 5 people (milestone 2), asking the questions in section 11, then watch someone new finish it unaided (milestone 6).
+3. Consult deaf players and a fluent signer on H.W.'s scenes. Signing is currently described in words, not animated.
+4. Replace the generated art and synthesised sound where it matters most: faces, the gusher, music. No voice acting is recorded, and the final cue is not the Brahms.
+
+**Differences from the plan above**
+
+- The dialogue is about 7,000 words, so a playthrough is probably well short of the planned 3 hours. Time it before adding more.
+- Henry does not replace H.W. in pitches. While H.W. is away, the family-man approach is simply unavailable.
+- The church's Influence is shown on the land screen and makes owners more suspicious, but it does not change how full the church looks.
+- The town does not visibly grow on the land map. Promises kept appear in 1927 only through the school.
+- Frame rate has not been measured on a mid-range PC.

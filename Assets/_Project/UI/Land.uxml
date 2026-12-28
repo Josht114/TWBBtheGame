@@ -7,8 +7,13 @@
                 <ui:Button name="underground" text="Underground" class="small-button" />
                 <ui:Button name="ledger-toggle" text="Promises" class="small-button" />
                 <ui:Button name="next-week" text="Next week" class="small-button" />
-                <ui:Button name="menu" text="Save and quit" class="small-button" />
+                <ui:Button name="next-month" text="4 weeks" class="small-button" />
+                <ui:Button name="pause" text="Menu" class="small-button" />
             </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="goal" class="goal" picking-mode="Ignore">
+            <ui:Label name="objective" class="text wrap" picking-mode="Ignore" />
+            <ui:Button name="continue-story" text="Continue the story" class="small-button" />
         </ui:VisualElement>
         <ui:VisualElement name="side" class="side">
             <ui:Label name="tract-name" class="heading" />
@@ -21,9 +26,11 @@
             <ui:Button name="drill" text="Drill here" class="small-button" />
             <ui:Button name="cap" text="Cap this well" class="small-button" />
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:Button name="pipeline" class="small-button" />
+            <ui:Button name="fund-town" class="small-button" />
             <ui:Label name="mood" class="text wrap" />
         </ui:VisualElement>
-        <ui:VisualElement class="log" picking-mode="Ignore">
+        <ui:VisualElement name="log-box" class="log" picking-mode="Ignore">
             <ui:Label name="log" class="text wrap" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="ledger" class="ledger">

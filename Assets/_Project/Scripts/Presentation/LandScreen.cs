@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Oil.Core;
 using Oil.Negotiation;
 using Oil.Simulation;
+using Oil.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -14,7 +15,7 @@ namespace Oil.Presentation
     {
         private const int LogLines = 4;
 
-        [SerializeField] private LandDef land;
+        [SerializeField] private ArtLibrary art;
 
         private readonly List<string> log = new List<string>();
         private VisualElement root;
@@ -23,6 +24,11 @@ namespace Oil.Presentation
         private LandText text;
         private PitchPanel pitchPanel;
         private VisualElement ledger;
+        private LandDef land;
+        private LandGoal goal;
+        private PauseMenu pause;
+        private InputAction cursor;
+        private float cursorDue;
         private int selectedX;
         private int selectedY;
 
@@ -40,24 +46,32 @@ namespace Oil.Presentation
                 return;
             }
 
+            land = GameRoot.Instance.Land;
+            goal = LandGoal.Parse(GameRoot.Instance.State.landGoal);
+            cursor = GameRoot.Instance.Controls.FindAction("Cursor", true);
+            pause = new PauseMenu(root, GameRoot.Instance, "The game is saved every week.");
             SimulationState state = GameRoot.Instance.State.simulation;
             bool arriving = !state.landStarted;
             Game = land.CreateGame(state);
             names = GameRoot.Instance.Names;
             text = new LandText(names);
             map = GetComponent<LandMapView>();
-            map.Build(Game);
+            map.Build(Game, art);
             ledger = root.Q("ledger");
             ledger.style.display = DisplayStyle.None;
             pitchPanel = new PitchPanel(root.Q("pitch"), Game, text, names.Get, Refresh);
 
-            On("next-week", NextWeek);
+            root.Q("log-box").style.display = DisplayStyle.None;
+            On("next-week", () => PassWeeks(1));
+            On("next-month", () => PassWeeks(4));
+            On("continue-story", GameRoot.Instance.ReturnToStory);
+            On("fund-town", () => { if (Game.FundTown()) Log($"You paid for something {names.Get("town")} needed."); Refresh(); });
+            On("pipeline", () => { if (Game.BuildPipeline()) Log($"The pipeline is down, with {names.Get("pipeline-partner")} paying the other half."); GameRoot.Instance.Save(); Refresh(); });
             On("underground", () => { map.Underground = !map.Underground; Refresh(); });
             On("ledger-toggle", () =>
             {
                 ledger.style.display = ledger.style.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None;
             });
-            On("menu", () => { GameRoot.Instance.Save(); GameRoot.Instance.ReturnToMenu(); });
             On("ask", AskAround);
             On("survey", () => { Game.Survey(Selected); Refresh(); });
             On("buy", () => { Game.BuyListed(Selected); Refresh(); });
@@ -73,6 +87,7 @@ namespace Oil.Presentation
             }
             TractDef first = Game.Map.Tracts[0];
             Select(first.x, first.y);
+            root.Q<Button>("next-week").Focus();
         }
 
         private TractDef Selected => Game.Map.At(selectedX, selectedY);
@@ -81,12 +96,24 @@ namespace Oil.Presentation
 
         private void Update()
         {
+            if (pitchPanel.IsOpen || pause.IsOpen) return;
+            MoveCursor();
             Mouse mouse = Mouse.current;
-            if (mouse == null || !mouse.leftButton.wasPressedThisFrame || pitchPanel.IsOpen) return;
+            if (mouse == null || !mouse.leftButton.wasPressedThisFrame) return;
             Vector2 screen = mouse.position.ReadValue();
             var fromTop = new Vector2(screen.x, Screen.height - screen.y);
             if (root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel, fromTop)) != null) return;
             if (LandMapView.TryGetCell(Camera.main.ScreenPointToRay(screen), out int x, out int y)) Select(x, y);
+        }
+
+        private void MoveCursor()
+        {
+            Vector2 direction = cursor.ReadValue<Vector2>();
+            if (direction.sqrMagnitude < 0.25f) { cursorDue = 0; return; }
+            if (Time.unscaledTime < cursorDue) return;
+            cursorDue = Time.unscaledTime + 0.16f;
+            Select(Mathf.Clamp(selectedX + Mathf.RoundToInt(direction.x), 0, LandMap.Width - 1),
+                Mathf.Clamp(selectedY + Mathf.RoundToInt(direction.y), 0, LandMap.Height - 1));
         }
 
         public void Select(int x, int y)
@@ -96,14 +123,22 @@ namespace Oil.Presentation
             Refresh();
         }
 
-        private void NextWeek()
+        /// <summary>Passes time, stopping early if anything happens.</summary>
+        private void PassWeeks(int weeks)
+        {
+            for (int i = 0; i < weeks; i++)
+                if (PassWeek().events.Count > 0) break;
+            GameRoot.Instance.Save();
+            Refresh();
+        }
+
+        private WeekReport PassWeek()
         {
             WeekReport report = Game.AdvanceWeek();
             if (report.costCents > 0)
                 Log($"Week {report.week}: {report.barrels:N0} barrels, {LandText.Money(report.incomeCents - report.costCents)} after costs.");
             foreach (WeekEvent weekEvent in report.events) Log(text.Event(weekEvent));
-            GameRoot.Instance.Save();
-            Refresh();
+            return report;
         }
 
         private void AskAround()
@@ -125,6 +160,7 @@ namespace Oil.Presentation
         {
             log.Add(line);
             if (log.Count > LogLines) log.RemoveAt(0);
+            root.Q("log-box").style.display = DisplayStyle.Flex;
             root.Q<Label>("log").text = string.Join("\n", log);
         }
 
@@ -136,8 +172,19 @@ namespace Oil.Presentation
 
             root.Q<Label>("status").text = $"Week {state.week}    Cash {LandText.Money(state.cashCents)}"
                 + (state.debtCents > 0 ? $"    Debt {LandText.Money(state.debtCents)}" : "");
-            root.Q<Label>("mood").text = text.Trust(state.townTrust) + "\n" + text.Kinship(state.kinship);
+            root.Q<Label>("mood").text = text.Trust(state.townTrust) + "\n" + text.Influence(state.influence) + "\n" + text.Son(state);
             root.Q<Button>("underground").text = map.Underground ? "Surface" : "Underground";
+
+            int since = GameRoot.Instance.State.landGoalStartWeek;
+            bool met = goal.IsMet(Game, since);
+            root.Q<Label>("objective").text = met ? "Done. Go on with the story when you are ready."
+                : $"{GameRoot.Instance.State.landObjective} ({goal.Progress(Game, since)})";
+            Show("continue-story", met, true);
+            Show("fund-town", state.townTrust < 50, Game.CanFundTown);
+            root.Q<Button>("fund-town").text = $"Help the town ({LandText.Money(LandGame.Cents(land.Tuning.fundTownDollars))})";
+            long pipelineCost = LandGame.Cents(land.Tuning.pipelineDollars);
+            Show("pipeline", goal.Wants("pipeline") && !state.pipelineBuilt, state.cashCents >= pipelineCost);
+            root.Q<Button>("pipeline").text = $"Build the pipeline ({LandText.Money(pipelineCost)})";
 
             bool busy = pitchPanel.IsOpen;
             root.Q("top").SetEnabled(!busy);
@@ -153,7 +200,8 @@ namespace Oil.Presentation
             TractState tractState = Game.TractState(tract);
             PersonDef person = tract.sale == SaleKind.Pitch ? land.PersonFor(tract) : null;
             WellState well = Game.WellAt(selectedX, selectedY);
-            long asking = LandGame.Cents(tract.askingDollars);
+            bool listed = tract.sale == SaleKind.ListedPrice;
+            long asking = listed ? Game.ListedPriceCents(tract) : LandGame.Cents(tract.askingDollars);
 
             root.Q<Label>("tract-name").text = names.Get(tract.ownerId) + (tractState.owned ? " (yours)" : "");
 
@@ -161,7 +209,9 @@ namespace Oil.Presentation
             if (tractState.owned) lines.Add("You own this land.");
             else if (tract.sale == SaleKind.Holdout) lines.Add("Not for sale. The owner wants you to come and ask in person.");
             else if (tract.sale == SaleKind.Pitch) lines.Add($"Worth about {LandText.Money(asking)}. The owner will need persuading.");
-            else lines.Add($"For sale at {LandText.Money(asking)}.");
+            else if (!Game.WillSell) lines.Add("They won't sell to you at any price. Your word is no good here.");
+            else lines.Add($"For sale at {LandText.Money(asking)}."
+                + (asking > LandGame.Cents(tract.askingDollars) ? " The price went up when they heard it was you." : ""));
             if (person != null && !tractState.owned)
             {
                 for (int i = 0; i < tractState.needsLearned; i++) lines.Add("You heard: " + person.needHints[i]);
@@ -176,7 +226,7 @@ namespace Oil.Presentation
             Show("ask", person != null && !tractState.owned, Game.CanAskAround && tractState.needsLearned < (person?.needs.Count ?? 0));
             Show("survey", !tractState.surveyed && tract.sale != SaleKind.Holdout,
                 Game.State.cashCents >= LandGame.Cents(land.Tuning.surveyCostDollars));
-            Show("buy", !tractState.owned && tract.sale == SaleKind.ListedPrice, canPay);
+            Show("buy", !tractState.owned && listed, canPay && Game.WillSell);
             Show("pitch-fair", person != null && !tractState.owned, canPay && Game.CanPitch(tract));
             Show("pitch-low", person != null && !tractState.owned, Game.CanPitch(tract)
                 && Game.State.cashCents >= PitchSession.OpeningPrice(tract, land.PitchTuning, true));

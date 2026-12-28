@@ -5,6 +5,9 @@
         "Oil.Core",
         "Oil.Simulation",
         "Oil.Negotiation",
+        "Oil.Narrative",
+        "Oil.Interaction",
+        "Oil.World",
         "Unity.InputSystem"
     ],
     "includePlatforms": [],

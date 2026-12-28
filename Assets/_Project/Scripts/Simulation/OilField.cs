@@ -111,9 +111,10 @@ namespace Oil.Simulation
         }
 
         /// <summary>
-        /// The jump to 1927: the company keeps its wells and rings the holdout with new ones.
+        /// Where the company pumps between the last played week and 1927: the player's
+        /// working wells, and a ring of new ones round the holdout.
         /// </summary>
-        public void SkipYears(int weeks, IEnumerable<WellState> wells, TractDef holdout, SimulationTuning tuning)
+        public HashSet<int> CompanyCells(IEnumerable<WellState> wells, TractDef holdout)
         {
             var cells = new HashSet<int>();
             foreach (WellState well in wells)
@@ -121,7 +122,12 @@ namespace Oil.Simulation
             for (int y = holdout.y - 1; y <= holdout.y + holdout.height; y++)
                 for (int x = holdout.x - 1; x <= holdout.x + holdout.width; x++)
                     if (Contains(x, y) && !holdout.Contains(x, y)) cells.Add(y * width + x);
+            return cells;
+        }
 
+        public void SkipYears(int weeks, IEnumerable<WellState> wells, TractDef holdout, SimulationTuning tuning)
+        {
+            HashSet<int> cells = CompanyCells(wells, holdout);
             for (int week = 0; week < weeks; week++)
             {
                 foreach (int cell in cells) Extract(cell % width, cell / width, tuning);
