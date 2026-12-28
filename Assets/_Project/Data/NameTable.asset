@@ -41,3 +41,25 @@ MonoBehaviour:
     displayName: Meridian Oil
   - id: pipeline-partner
     displayName: Coastline Petroleum
+  - id: farmer
+    displayName: Thomas Yarrow
+  - id: neighbour-1
+    displayName: Harlan Pruitt
+  - id: neighbour-2
+    displayName: The Widow Voss
+  - id: neighbour-3
+    displayName: Ezra Lindqvist
+  - id: neighbour-4
+    displayName: The Ott Brothers
+  - id: neighbour-5
+    displayName: Caleb Dunmore
+  - id: neighbour-6
+    displayName: Marguerite Sayle
+  - id: neighbour-7
+    displayName: Otis Farrow
+  - id: neighbour-8
+    displayName: Lemuel Haig
+  - id: neighbour-9
+    displayName: Hester Blount
+  - id: neighbour-10
+    displayName: August Renner

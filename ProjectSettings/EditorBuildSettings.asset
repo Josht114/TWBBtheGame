@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/Chapter00_Shaft.unity
     guid: 14f740749e7659147bd9a13cc3bc912d
   - enabled: 1
+    path: Assets/_Project/Scenes/Chapter02_Land.unity
+    guid: a8465cee9b574b92a3ced0a592d1b70d
+  - enabled: 1
     path: Assets/Sandbox/Scenes/Main.unity
     guid: a510e548d36f68341b26bf233f92e657
   m_configObjects: {}

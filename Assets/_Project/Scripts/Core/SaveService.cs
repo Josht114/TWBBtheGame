@@ -41,6 +41,8 @@ namespace Oil.Core
                 // Start from version 0 so a file without a version is rejected, not assumed current.
                 var loaded = new SaveData { version = 0 };
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(file), loaded);
+                // Version 1 only lacked the land simulation, whose defaults mean "not started".
+                if (loaded.version == 1) loaded.version = 2;
                 if (loaded.version != SaveData.CurrentVersion || string.IsNullOrEmpty(loaded.chapterId))
                 {
                     Debug.LogWarning($"Ignoring save with unsupported version {loaded.version}: {file}");

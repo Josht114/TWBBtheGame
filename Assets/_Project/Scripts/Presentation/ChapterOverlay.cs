@@ -28,6 +28,9 @@ namespace Oil.Presentation
             root.Q<Button>("save").clicked += () => { GameRoot.Instance.Save(); Refresh("Saved."); };
             root.Q<Button>("reload").clicked += () => GameRoot.Instance.Continue();
             root.Q<Button>("menu").clicked += () => GameRoot.Instance.ReturnToMenu();
+            ChapterDef next = GameRoot.Instance.Catalog.After(GameRoot.Instance.CurrentChapter);
+            root.Q<Button>("next-chapter").SetEnabled(next != null);
+            root.Q<Button>("next-chapter").clicked += () => GameRoot.Instance.StartChapter(next);
             Refresh();
         }
 

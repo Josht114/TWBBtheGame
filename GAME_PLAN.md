@@ -1,6 +1,6 @@
 # Game Plan: TWBB the Game
 
-Status: D1-D5 accepted as recommended. Milestone 0 complete; milestone 1 is next. Source: `synopsis.txt`. Engine: Unity 6000.4.3f1.
+Status: D1-D5 accepted as recommended. Milestones 0 and 1 are built; the stop-and-check after milestone 1 is next. Source: `synopsis.txt`. Engine: Unity 6000.4.3f1.
 
 Anything marked **[invented]** is not in the synopsis and is my proposal. Prices and tuning values are starting points to playtest, not historical figures.
 
@@ -136,23 +136,22 @@ The main verbal mechanic, used for land, Eli, Standard Oil and, in twisted form,
 | Value | Start |
 |---|---|
 | Oil per cell | 5,000 barrels |
-| Maximum extraction per well | 3,500 barrels/week, never over 70% of the cell |
+| Maximum extraction per well | 700 barrels/week, never over 70% of the cell |
 | Flow between neighbours | 5% of the difference per week |
 | Holdout (Bandy) tract | 4 x 4 cells near the centre |
 
-I ran this as a quick simulation with 8 wells and a uniform field:
+Simulated with 8 wells and a uniform field:
 
 | Time | Oil left under Bandy, wells beside it | Oil left, wells far away |
 |---|---|---|
-| 20 weeks | 67% | 100% |
-| 40 weeks | 47% | 100% |
-| 100 weeks | 20% | 99% |
-| 800 weeks (about 1911-1927) | 5% | 40% |
+| 20 weeks | 75% | 100% |
+| 40 weeks | 51% | 100% |
+| 100 weeks | 21% | 99% |
 
 So the twist follows from the rules, and placement matters. Two design consequences:
 
 - **Clues:** nearby seeps dry up, and Bandy mentions a pool going dry. The underground view never labels his land as draining.
-- **Safeguard:** a player who drills far away could reach 1927 with 40% left. The time skip therefore assumes Daniel's company adds wells around the tract, bringing it below 10%.
+- **Safeguard:** a player who drills far away could reach 1927 with much of it left. The time skip therefore assumes Daniel's company adds wells around the tract, bringing it below 10%. This is tested on 20 different fields.
 
 ### 4.6 Money
 
@@ -170,10 +169,21 @@ So the twist follows from the rules, and placement matters. Two design consequen
 **Checks**
 
 - Paul, the ranch and one derrick cost $5,700, leaving $4,300. That is $700 short of Eli's bonus, so breaking the first promise is a real temptation.
-- In the simulation, tightly packed wells average about 640 barrels/week over 40 weeks: $320 income, $260 after running costs. A derrick pays for itself in about 6 weeks.
-- Eight such wells earn roughly $71,000 in 40 weeks after costs, enough for the pipeline but not before mid-game.
+- A new well earns $350 a week, $290 after running costs, and pays for itself in about 6 weeks.
+- There is one rig, so at most one well can be drilled each week. Without this limit, and with the original 3,500-barrel rate, an automated player reached 268 wells.
 
-**No bankruptcy dead end:** at zero cash, a lender offers money on harsh terms. **[invented]**
+**Automated players, 40 weeks on 25 different fields**
+
+| Style | Average net worth | Town Trust |
+|---|---|---|
+| Careful: keeps promises and a cash reserve | $36,000 | 73 |
+| Eager: pays every promise before earning anything | $44,000 | 74 |
+| Greedy: breaks every promise | $74,000 | 5 |
+| Careless: insults people, drills at random | $32,000 | 0 |
+
+**Open balance question:** breaking promises pays about twice as well, because low Town Trust only affects pitches, and most tracts sell at a listed price.
+
+**No bankruptcy dead end:** at zero cash, or with no working well and too little to drill one, a lender adds $2,000 and is owed $2,600. **[invented]**
 
 ### 4.7 Relationships
 
@@ -406,7 +416,7 @@ Ordered so that the riskiest questions are answered first. Size is relative.
 | # | Milestone | Size | Done when |
 |---|---|---|---|
 | 0 | **Foundation** (done) | S | URP, packages, folders, tests and Git LFS are in place; an empty chapter loads, saves and reloads |
-| 1 | **Paper-ugly loop** | M | Buy, drill and advance 40 weeks with grey boxes; the drain test passes; two pitches are playable |
+| 1 | **Paper-ugly loop** (built) | M | Buy, drill and advance 40 weeks with grey boxes; the drain test passes; two pitches are playable |
 | 2 | **Vertical slice** | L | Section 11 is complete at near-final quality and tested by at least 5 people |
 | 3 | **Little Boston** | XL | Chapters 2-6 playable start to finish with rough art |
 | 4 | **Beginning and end** | L | Chapters 0, 1, 7 and 8 playable; the full story can be finished |
@@ -450,6 +460,8 @@ About 20 minutes, covering the end of chapter 3 and chapter 4.
 
 ## 13. Next steps
 
-1. Review the working names in section 2.
-2. Mark anything in chapters 0-8 you want changed.
-3. Start milestone 1: the grey-box land, drilling and negotiation loop.
+1. Play 40 weeks of milestone 1 and answer the check in section 10: is the loop interesting without story?
+2. Decide how a town that distrusts you should cost you (section 4.6).
+3. Start milestone 2, the vertical slice.
+
+Not in milestone 1, by design: hands-on drilling, the pipeline, church Influence, story scenes, and gamepad control of the map.

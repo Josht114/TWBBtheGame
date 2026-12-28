@@ -2,7 +2,8 @@
     "name": "Oil.Core",
     "rootNamespace": "Oil.Core",
     "references": [
-        "Oil.Simulation"
+        "Oil.Simulation",
+        "Oil.Negotiation"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

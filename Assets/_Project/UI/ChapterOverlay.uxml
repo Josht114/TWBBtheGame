@@ -7,6 +7,7 @@
             <ui:Button name="next-week" text="Next week" class="small-button" />
             <ui:Button name="save" text="Save" class="small-button" />
             <ui:Button name="reload" text="Reload save" class="small-button" />
+            <ui:Button name="next-chapter" text="Next chapter" class="small-button" />
             <ui:Button name="menu" text="Menu" class="small-button" />
         </ui:VisualElement>
     </ui:VisualElement>

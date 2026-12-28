@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b210c745f856713191211c3fc69fad2a, type: 3}
+  m_Name: OilCountry
+  m_EditorClassIdentifier: Oil.Core::Oil.Core.LandDef
+  tracts:
+  - id: ranch
+    ownerId: rancher
+    x: 5
+    y: 6
+    width: 5
+    height: 4
+    askingDollars: 3700
+    sale: 1
+  - id: farm
+    ownerId: farmer
+    x: 14
+    y: 6
+    width: 5
+    height: 4
+    askingDollars: 1400
+    sale: 1
+  - id: holdout
+    ownerId: holdout
+    x: 10
+    y: 6
+    width: 4
+    height: 4
+    askingDollars: 0
+    sale: 2
+  - id: north-1
+    ownerId: neighbour-1
+    x: 0
+    y: 10
+    width: 6
+    height: 6
+    askingDollars: 900
+    sale: 0
+  - id: north-2
+    ownerId: neighbour-2
+    x: 6
+    y: 10
+    width: 6
+    height: 6
+    askingDollars: 1300
+    sale: 0
+  - id: north-3
+    ownerId: neighbour-3
+    x: 12
+    y: 10
+    width: 6
+    height: 6
+    askingDollars: 1300
+    sale: 0
+  - id: north-4
+    ownerId: neighbour-4
+    x: 18
+    y: 10
+    width: 6
+    height: 6
+    askingDollars: 900
+    sale: 0
+  - id: west
+    ownerId: neighbour-5
+    x: 0
+    y: 6
+    width: 5
+    height: 4
+    askingDollars: 700
+    sale: 0
+  - id: east
+    ownerId: neighbour-6
+    x: 19
+    y: 6
+    width: 5
+    height: 4
+    askingDollars: 700
+    sale: 0
+  - id: south-1
+    ownerId: neighbour-7
+    x: 0
+    y: 0
+    width: 6
+    height: 6
+    askingDollars: 900
+    sale: 0
+  - id: south-2
+    ownerId: neighbour-8
+    x: 6
+    y: 0
+    width: 6
+    height: 6
+    askingDollars: 1300
+    sale: 0
+  - id: south-3
+    ownerId: neighbour-9
+    x: 12
+    y: 0
+    width: 6
+    height: 6
+    askingDollars: 1300
+    sale: 0
+  - id: south-4
+    ownerId: neighbour-10
+    x: 18
+    y: 0
+    width: 6
+    height: 6
+    askingDollars: 900
+    sale: 0
+  people:
+  - id: rancher
+    interest: 15
+    suspicion: 35
+    needs: 0200000003000000
+    needHints:
+    - "They haul every bucket from two miles off."
+    - "Nothing but goats will live on that ground. He has given up on wheat."
+    intolerable: 6
+    bringsChurchBonus: 1
+    greeting: "Sit, if you like. We have little to offer a guest."
+    warmLine: "That would ease things here. Go on."
+    coldLine: "I have heard men talk before."
+    offendedLine: "Do not praise me in this house. Praise is owed elsewhere."
+    acceptLine: "Then it is settled, and God see us both honest."
+    refuseLine: "No. I think you had better go."
+  - id: farmer
+    interest: 30
+    suspicion: 20
+    needs: 0000000001000000
+    needHints:
+    - "Five children, and not one of them can read the feed bill."
+    - "The wagon broke its axle again. That track is a disgrace."
+    intolerable: 7
+    bringsChurchBonus: 0
+    greeting: "You are the oil man. Say your piece, I have a fence to mend."
+    warmLine: "Now that is worth stopping work for."
+    coldLine: "Maybe so. It does not mend my fence."
+    offendedLine: "Lean on me again and you can find your own way off my land."
+    acceptLine: "All right. Shake on it, before my wife asks what I have done."
+    refuseLine: "I have heard enough. Good day to you."

@@ -3,7 +3,9 @@
     "rootNamespace": "Oil.Presentation",
     "references": [
         "Oil.Core",
-        "Oil.Simulation"
+        "Oil.Simulation",
+        "Oil.Negotiation",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

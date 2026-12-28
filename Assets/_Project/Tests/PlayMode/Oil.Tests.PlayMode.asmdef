@@ -2,6 +2,8 @@
     "name": "Oil.Tests.PlayMode",
     "rootNamespace": "Oil.Tests.PlayMode",
     "references": [
+        "Oil.Negotiation",
+        "Oil.Presentation",
         "Oil.Core",
         "Oil.Simulation",
         "Unity.Cinemachine",

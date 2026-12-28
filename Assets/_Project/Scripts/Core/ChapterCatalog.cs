@@ -12,6 +12,13 @@ namespace Oil.Core
         public IReadOnlyList<ChapterDef> Chapters => chapters;
         public ChapterDef First => chapters[0];
 
+        /// <summary>The chapter after this one, or null at the end.</summary>
+        public ChapterDef After(ChapterDef chapter)
+        {
+            int next = chapters.IndexOf(chapter) + 1;
+            return next < chapters.Count ? chapters[next] : null;
+        }
+
         public bool TryGet(string id, out ChapterDef chapter)
         {
             chapter = chapters.Find(c => c.Id == id);

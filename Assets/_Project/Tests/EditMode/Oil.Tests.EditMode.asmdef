@@ -2,6 +2,7 @@
     "name": "Oil.Tests.EditMode",
     "rootNamespace": "Oil.Tests.EditMode",
     "references": [
+        "Oil.Negotiation",
         "Oil.Core",
         "Oil.Simulation",
         "Ink-Libraries",

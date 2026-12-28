@@ -69,6 +69,16 @@ namespace Oil.Tests.EditMode
             Assert.AreEqual(1, loaded.simulation.week);
         }
 
+        [Test]
+        public void VersionOneSave_IsUpgraded()
+        {
+            File.WriteAllText(SavePath, "{\"version\":1,\"chapterId\":\"chapter-00\",\"simulation\":{\"week\":3}}");
+            Assert.IsTrue(service.TryLoad(out SaveData loaded));
+            Assert.AreEqual(SaveData.CurrentVersion, loaded.version);
+            Assert.AreEqual(3, loaded.simulation.week);
+            Assert.IsFalse(loaded.simulation.landStarted);
+        }
+
         [TestCase("")]
         [TestCase("{}")]
         [TestCase("{ not json")]

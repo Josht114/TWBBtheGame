@@ -9,7 +9,7 @@ namespace Oil.Core
     public class SaveData
     {
         /// <summary>Raise this when the format changes, and upgrade old saves in SaveService.</summary>
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         public string chapterId;
