@@ -226,35 +226,10 @@ def i_raise(s):
     arrow(s, 0.5, 0.65, "leaf", size=0.85)
 
 
-def i_haul(s):
-    for z, r in ((0.12, 0.72), (0.34, 0.66), (0.56, 0.6)):
-        for i in range(14):
-            a, b = math.tau * i / 14, math.tau * (i + 1) / 14
-            s.beam((r * math.cos(a), r * math.sin(a), z), (r * math.cos(b), r * math.sin(b), z), 0.2, "straw" if i % 2 else "tan")
-    s.beam((0.55, -0.2, 0.6), (0.9, -0.5, 0.06), 0.18, "straw")
-
-
-def i_bit(s):
-    s.cyl((0, 0, 1.55), 0.16, 0.7, "steel").cyl((0, 0, 1.1), 0.3, 0.25, "iron").box((0, 0, 0.7), (0.42, 0.42, 0.6), "steel")
-    s.box((0, 0, 0.2), (0.5, 0.18, 0.5), "iron", rot=(180, 0, 0), top=(1.5, 1.6))
-
-
-def i_rig(s):
-    s.beam((-0.55, 0, 0.05), (0.35, 0, 1.3), 0.13, "wood_pale")
-    s.beam((0.35, 0, 1.3), (-0.4, 0, 1.55), 0.17, "steel").beam((0.35, 0, 1.3), (0.8, 0, 0.7), 0.17, "steel")
-
-
-def i_hold(s):
-    s.box((0, 0, 0.55), (0.75, 0.24, 0.7), "skin").box((0, 0, 0.1), (0.7, 0.34, 0.3), "coat")
-    for i, tall in enumerate((0.5, 0.62, 0.58, 0.42)):
-        s.box((-0.28 + i * 0.19, 0, 0.9 + tall / 2), (0.15, 0.18, tall), "skin")
-    s.box((0.5, -0.03, 0.72), (0.17, 0.2, 0.5), "skin", rot=(0, 38, 0))
-
-
 ICONS = {f.__name__[2:]: f for f in (
     i_cash, i_debt, i_week, i_ask, i_survey, i_buy, i_fair, i_low, i_drill, i_cap, i_pipeline, i_town, i_underground,
     i_surface, i_ledger, i_story, i_trust, i_church, i_son, i_school, i_road, i_water, i_crops, i_flattery, i_pressure,
-    i_raise, i_haul, i_bit, i_rig, i_hold)}
+    i_raise)}
 
 
 # --- Flat pictures: drawn face-on, one unit to a pixel -------------------------
@@ -420,37 +395,6 @@ def fill_brass():
 @picture(64, 32)
 def fill_red():
     fill("a8402f", "cf6a53", "74281c")
-
-
-@picture(256, 32)
-def rope():
-    flat("base", "8a6b3e", rect(0, 4, 256, 24))
-    for i in range(-1, 17):
-        flat("strand", "c9a569", [(i * 16 + 2, 4), (i * 16 + 11, 4), (i * 16 + 25, 28), (i * 16 + 16, 28)], 0.1)
-        flat("shine", "e0c48f", [(i * 16 + 10, 16), (i * 16 + 13, 16), (i * 16 + 19, 26), (i * 16 + 16, 26)], 0.2)
-
-
-@picture(384, 384)
-def gauge():
-    for r, colour in ((191, "0b0806"), (187, "6d5426"), (182, "c9a254"), (172, "8d6a30"), (165, "0b0806"), (162, "e6d9ba")):
-        flat("ring", colour, circle(192, 192, r, 96), (200 - r) / 100)
-    for i in range(25):
-        a = math.radians(210 - i * 10)
-        big = i % 4 == 0
-        flat("tick", "2a1f15", line([192 + math.cos(a) * (118 if big else 128), 192 + math.sin(a) * (118 if big else 128)],
-                                    [192 + math.cos(a) * 140, 192 + math.sin(a) * 140], 5 if big else 2.5), 0.6)
-    letters("PRESSURE", 192, 118, 26, "2a1f15")
-    for i in range(8):
-        a = math.tau * (i + 0.5) / 8
-        flat("screw", "5a4420", circle(192 + 177 * math.cos(a), 192 + 177 * math.sin(a), 4, 12), 0.7)
-
-
-@picture(384, 384)
-def needle():
-    flat("shadow", "2a1f15", [(180, 160), (204, 160), (195, 326), (189, 326)])
-    flat("needle", "9c2f1f", [(183, 162), (201, 162), (193.5, 322), (190.5, 322)], 0.1)
-    flat("hub", "2a1f15", circle(192, 192, 20), 0.2)
-    flat("hub2", "c9a254", circle(192, 192, 15), 0.3)
 
 
 @picture(256, 256)

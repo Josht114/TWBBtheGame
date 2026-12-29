@@ -1,6 +1,5 @@
 /* Every picture made by Tools/Blender/build_ui.py that code chooses by name. */
 .icon-ask { background-image: url("../Art/UI/icon_ask.png"); }
-.icon-bit { background-image: url("../Art/UI/icon_bit.png"); }
 .icon-buy { background-image: url("../Art/UI/icon_buy.png"); }
 .icon-cap { background-image: url("../Art/UI/icon_cap.png"); }
 .icon-cash { background-image: url("../Art/UI/icon_cash.png"); }
@@ -10,14 +9,11 @@
 .icon-drill { background-image: url("../Art/UI/icon_drill.png"); }
 .icon-fair { background-image: url("../Art/UI/icon_fair.png"); }
 .icon-flattery { background-image: url("../Art/UI/icon_flattery.png"); }
-.icon-haul { background-image: url("../Art/UI/icon_haul.png"); }
-.icon-hold { background-image: url("../Art/UI/icon_hold.png"); }
 .icon-ledger { background-image: url("../Art/UI/icon_ledger.png"); }
 .icon-low { background-image: url("../Art/UI/icon_low.png"); }
 .icon-pipeline { background-image: url("../Art/UI/icon_pipeline.png"); }
 .icon-pressure { background-image: url("../Art/UI/icon_pressure.png"); }
 .icon-raise { background-image: url("../Art/UI/icon_raise.png"); }
-.icon-rig { background-image: url("../Art/UI/icon_rig.png"); }
 .icon-road { background-image: url("../Art/UI/icon_road.png"); }
 .icon-school { background-image: url("../Art/UI/icon_school.png"); }
 .icon-son { background-image: url("../Art/UI/icon_son.png"); }

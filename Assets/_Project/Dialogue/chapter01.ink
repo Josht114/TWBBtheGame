@@ -10,10 +10,16 @@ INCLUDE common.ink
 >>> music work
 worker: She's turning sweet this morning. You want to feel her?
 worker2: He wants to feel her. Look at him.
->>> walk rig "Take the drill"
+>>> take pipe drill_pipe pipes "Pick up a length of pipe"
+>>> take pipe drill_pipe pipes "Pick up a length of pipe"
+>>> use pipe rig 1 give "Fit the pipe"
+>>> use pipe rig 1 give "Fit the pipe"
+>>> look engine "Look at the engine :: It came sixty miles by wagon and it has a crack in the block. He listens to it the way other men listen to a cough."
+>>> look cradle "Look in the crate :: Somebody has lined it with a coat. Somebody has taken the nails out first."
+>>> explore "Go deeper: add two lengths of pipe"
 oilman: Stand off. Let me hear it.
->>> drill 10 "Keep the pressure steady"
-{slips() > 2: worker2: Easy! You'll strip the line, boss.}
+>>> use hands valve 3 turn "Open the valve"
+>>> explore "Bring her in"
 worker: That's black on the bit. That's no water.
 >>> sound gusher "Oil rising in the pipe"
 >>> shot close
@@ -48,13 +54,15 @@ worker2: There's a county home. I could take him Sunday.
     There is oil in every crease of them. He wipes them on his shirt, and then on his shirt again.
     >>> kinship 3
 -
+>>> carry son bundle
 >>> hold 4 "Hold him"
 The crying thins out.
 * [Hold him a while longer]
     >>> flag held_baby
-    >>> hold 5 ""
+    >>> walk crew "Walk with him"
     Neither of them is in a hurry. The light goes off the derrick a rung at a time.
 * [Put him down and get back to work]
+    >>> stow
     There are two hours of daylight left, and there is oil.
     >>> contempt 3
 -

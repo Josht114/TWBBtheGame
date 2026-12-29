@@ -16,7 +16,7 @@ A single-player, story-driven oil-empire game, about 3 hours long. You play Dani
 |---|---|
 | Genre | Narrative adventure with light management |
 | View | 3D, fixed high-angle camera, with closer framed shots for conversations |
-| Look | Stylised low-poly, strong silhouettes, limited palette |
+| Look | Moving from stylised low-poly to realistic, textured models. The oilman is done first; everything else is still low-poly |
 | Platform | Windows PC, keyboard/mouse and gamepad |
 | Audience | Mature: violence, alcoholism, off-screen child abuse |
 | First target | One polished chapter section (section 11), not the whole game |
@@ -88,17 +88,20 @@ These names have not been checked against real people or companies.
 - One context-sensitive interact button. Prompts appear within 2 m.
 - Daniel limps after chapter 0. **[invented as a permanent trait]** Walking speed starts at 3.5 m/s and drops to 3.0.
 
-### 4.2 Physical work
+### 4.2 Exploring and hands-on scenes
 
-Three reusable interactions, each with rising stakes:
+There are no timed mini-games. The story moves on through what the player finds, picks up, carries and uses in the scene.
 
-| Interaction | Input | Failure | Used in |
-|---|---|---|---|
-| **Haul** | Alternate left/right grips, manage stamina | Slip back, lose time | Shaft climb, desert crawl, carrying H.W. |
-| **Drill** | Keep pressure in a moving safe band | Damage, delay, injury | Wells |
-| **Rig** | Set charge or valve in a time window | Retry with greater damage | Dynamiting the well fire, pipeline |
+| Interaction | How it plays | Used in |
+|---|---|---|
+| **Explore** | A goal and several places to go, in any order. Small pale markers are optional things to look at | Every chapter |
+| **Take and use** | One thing is carried at a time and seen in the hands. Tools take a few swings; holding the button keeps swinging | Pick, dynamite, pipe, buckets, stakes, shovel |
+| **Carry someone** | Lift them, then walk them to safety | H.W. out of the blowout |
+| **Climb and crawl** | Push the way you want to go. Stopping is safe | Shaft ladder and rope, desert |
+| **Pull away** | Slow walking with someone holding on | H.W.'s sleeve |
+| **Hazards** | Debris falls where you stand after a warning on the ground; fires flare up and die down. A hit throws you back and spoils a swing | Shaft, blowout, well fire |
 
-Story-critical sequences never dead-end. Failure costs money or time, then continues.
+Nothing can be failed or dead-ends. A few lines of dialogue change if you are hit often. Quiet moments, such as holding the baby, are a single press in the player's own time.
 
 ### 4.3 Negotiation ("the Pitch")
 
@@ -211,7 +214,7 @@ Main events are fixed. "Player's part" shows where agency lies.
 
 - **Story:** alone in a New Mexico silver mine; a rung breaks; Daniel's leg breaks; he drags himself to the assay office and stakes his claim.
 - **Player's part:** learn to mine, set a charge, climb, fall, then haul across the desert.
-- **Teaches:** movement, interact, Haul.
+- **Teaches:** exploring, taking and using things, climbing.
 - **Style:** no dialogue and no on-screen text beyond button prompts.
 - **Ends when:** the claim is signed from the floor.
 
@@ -219,7 +222,7 @@ Main events are fixed. "Player's part" shows where agency lies.
 
 - **Story:** a small California oil crew; falling equipment kills a worker; Daniel takes in his baby and names him H.W.
 - **Player's part:** run an early well by hand; after the accident, soothe the child.
-- **Teaches:** Drill.
+- **Teaches:** carrying things and turning valves.
 - **Choice:** how long to hold the baby. It has no reward, but the epilogue remembers it.
 
 ### Chapter 2: The Oilman (1911), about 35 min
@@ -327,7 +330,8 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 
 - `Tools/Blender/build_assets.py` builds every character, building, machine and prop and exports them to `Assets/_Project/Art/Models`. Change the script and rerun it to change a model.
 - Every model shares one small colour palette texture and at most two materials (matt and glossy), so scenes stay cheap to draw and the whole game can be recoloured in one place.
-- Budgets: characters under 1,500 triangles, props under 500, buildings under 2,000.
+- Budgets: characters under 1,500 triangles, props under 500, buildings under 2,000. Realistic, skinned characters: under 30,000, with lighter versions needed before there is a crowd of them.
+- `Tools/Blender/realistic_man.py` and `realistic_game.py` make the realistic oilman: sculpted, baked to two sets of textures, with elbows, knees and ankles. `Figure.cs` moves both kinds of people.
 - Characters are built from separate jointed parts and animated in Unity. They have no facial animation, so scenes rely on posture, distance and framing.
 - Each period has its own version of the leads: 1898-1911 and 1927.
 - An artist can replace any model by exporting a file with the same name.
@@ -343,7 +347,7 @@ Little Boston's states are untouched, drilling, burned and industrial. It is the
 **Accessibility**
 
 - Full subtitles with speaker names, size options and captions for important sounds
-- Remappable controls, hold/toggle options, and a no-timing mode for all physical work
+- Remappable controls, holding instead of repeated presses, and a gentle setting where hazards never knock you over
 - Colour-blind-safe underground view: richer ground stands taller as well as darker
 - Content warning at start, with optional skips for the most intense scenes
 - Consult deaf players and a fluent signer on H.W.'s scenes; animate real signs rather than gestures
@@ -385,7 +389,7 @@ Milestone 0 confirmed that these work with 6000.4.3f1: URP 17.4.0, Input System 
 | `Simulation` | Field, wells, money, promises, relationships, weekly turn |
 | `Negotiation` | Pitch rules and opponent behaviour |
 | `Narrative` | Ink integration, story flags, triggers |
-| `Interaction` | Prompts, Haul, Drill, Rig |
+| `Interaction` | What there is to do in a scene and what is being carried |
 | `World` | Characters, map states, cameras |
 | `Presentation` | Interface, audio, accessibility |
 
@@ -449,7 +453,7 @@ About 20 minutes, covering the end of chapter 3 and chapter 4.
 4. The gusher: carry H.W., leave him, fight the fire.
 5. One minute as H.W. in near-silence.
 
-**Needs:** 5 characters (Daniel, H.W., Eli, Abel, Fletcher), a quarter of the Little Boston map, Pitch, Haul, Drill, Rig, the field simulation and one music cue.
+**Needs:** 5 characters (Daniel, H.W., Eli, Abel, Fletcher), a quarter of the Little Boston map, Pitch, exploring and hazards, the field simulation and one music cue.
 
 **Success means** testers can explain the promise they made, describe how leaving H.W. felt, and want to continue.
 

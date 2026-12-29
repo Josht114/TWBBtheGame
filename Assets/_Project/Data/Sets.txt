@@ -21,12 +21,19 @@ prop crate 4.2 -1.6 20 0.8
 prop bucket 1.2 2.6
 prop lamp 4.2 -1.6 0 1 0.56
 prop dynamite 3.9 2.2 60
+prop pickaxe 3.3 -1.2 60
+box -1.2 1 2.7 0.06 6 0.06 c9a569
 lamp 4 1.6 -1.4 9 9
 lamp -4 5 2 9 5
 at start 0 0
 at vein 2.2 2.8
 at ladder -4 2.5
-at bottom -3 0.8
+at rungs -4 2.7
+at bottom -2.6 0.9
+at tools 3 -0.8
+at powder 3.5 1.4
+at ore 1.8 1.8
+at rope -1.2 2.4
 
 set desert
 sky d8c7a0
@@ -46,6 +53,7 @@ prop grass -2 -2.8
 prop grass 5.5 2.6
 prop grass 13 -1.5
 prop shack 17 7 180 1.2
+prop canteen -2.4 0.6
 at start -14 0
 at mid -3 0
 at far 7 0
@@ -69,6 +77,7 @@ lamp 1 2 2.4 9 9
 at door -3.4 -2
 at floor -0.6 0.4
 at clerk 3.6 2.4
+at counter 1.2 1.9
 
 set camp
 sky cbb68f
@@ -87,12 +96,18 @@ prop wagon 8.6 2.6 70
 prop cradle -6.6 2.2 200
 prop table -7.8 2.8 180
 prop oil_pool 1.8 1.6
+prop drill_pipe -4 1.4
+prop drill_pipe -4 1.8
+prop valve -1.7 4
 prop bush -12 3
 at start -5 -2
 at rig 0 3.4
 at crew 2 1.8
 at cradle -6.2 1
 at edge 7 -2
+at pipes -3.8 0.8
+at valve -1.6 2.9
+at engine 4.4 2.6
 
 set hall
 sky 1f1914
@@ -211,6 +226,8 @@ prop crate -3.4 4
 prop church -22 24 160
 prop house 22 26 200
 prop windmill 17 22
+prop valve -1.8 4.7
+prop valve 2 4.7
 at start -8 -2
 at rig 0 4
 at stage 0 1.8
@@ -221,6 +238,8 @@ at crowd3 3 -0.8
 at crowd4 4.4 0.4
 at shack -5 3.2
 at edge 9 -2
+at valve1 -1.7 3.4
+at valve2 1.9 3.4
 
 set church
 sky 1c1a17
@@ -267,13 +286,23 @@ prop pipe 9.5 4.2
 prop oil_pool -2 0.4 0 1.5
 prop oil_pool 3.4 -1.6 0 1.2
 prop dynamite 6 2.6
+prop bucket -6.2 1.4
+prop bucket -6.8 1.1
 at start -2 -3
 at derrick 0 4
 at wreck 1.6 2
 at shack -8.6 2.4
 at crew 5 0.6
 at crew2 6.4 -0.4
-at charge 6 1.8
+at powder 6 1.8
+at charge 1 2.9
+at water -6.4 0.6
+at fire1 -2.6 1.8
+at throw1 -2.8 0.4
+at fire2 3 0.8
+at throw2 3.4 -0.6
+at fire3 3.6 2.6
+at clear 9 -3
 
 set shed
 sky 0e0b09
@@ -358,12 +387,14 @@ prop bedroll -2.6 2.4 70
 prop bedroll 2.8 2.4 290
 prop grass 5 -3
 prop grass -8 -1
+prop shovel 6.4 1.2
 lamp 0 1 1.8 9 14
 at start -8 -2
 at fire -1.6 0.8
 at fire2 1.8 0.8
 at dark 7 -1.6
 at dig 8.4 0.6
+at tools 6 0.4
 
 set coast
 sky b9c6c8
@@ -379,7 +410,12 @@ prop rock 7 5 0 1.8
 prop bush 4 3.4
 prop bush -11 -2
 prop wagon 10 2 80
+prop stake -6.4 0.2
 at start -8 -1
+at stakes -6.2 -0.4
+at line1 -4 0.6
+at line2 -1 -0.4
+at line3 1.6 0.6
 at view 3 1
 at view2 4.4 0.6
 

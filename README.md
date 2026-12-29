@@ -12,8 +12,9 @@ A story-driven oil-empire game made with Unity **6000.4.3f1**. The whole story, 
 
 | | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
-| Move, choose, hands-on work | WASD or arrow keys | Left stick or d-pad |
-| Interact, continue, confirm | E, Space, Enter or click | A |
+| Move, climb, choose | WASD or arrow keys | Left stick or d-pad |
+| Run | Left Shift | RT |
+| Pick up, use, look, continue | E, Space, Enter or click | A |
 | Map cursor | Click, or I J K L | Right stick |
 | Next week | N | Y |
 | Promises | P | X |
@@ -23,7 +24,9 @@ A story-driven oil-empire game made with Unity **6000.4.3f1**. The whole story, 
 
 Prompts change to match the device you last touched, with letters or PlayStation shapes. Unplugging a gamepad pauses the game.
 
-Settings has larger text, work without timing, summaries of the most violent scenes, sound captions, vibration, volume, and rebinding for keys and gamepad buttons.
+**In story scenes:** walk to the yellow markers to pick things up and use them. Small pale markers are optional things to look at. Hold the button to keep swinging a tool. When the ground turns red something is about to fall there, so step away. If nothing is near, the button walks you to the next thing.
+
+Settings has larger text, gentle action (nothing knocks you over), summaries of the most violent scenes, sound captions, vibration, volume, and rebinding for keys and gamepad buttons.
 
 **On the land map:** ask the neighbours what an owner needs, make an offer, drill (one well a week), then press **Next week**. When the objective at the top is done, press **Continue the story**.
 
@@ -49,6 +52,13 @@ Settings has larger text, work without timing, summaries of the most violent sce
 
 ```
 blender --background --factory-startup --python Tools/Blender/build_assets.py
+```
+
+- **Realistic models:** the oilman is sculpted, baked and given a skeleton by two scripts, run in this order. The first saves the detailed version in a temp folder, and the second writes `oilman.fbx` and the textures in `Art/Realistic`.
+
+```
+blender --background --factory-startup --python Tools/Blender/realistic_man.py -- body
+blender --background --factory-startup --python Tools/Blender/realistic_game.py
 ```
 
 - **Interface pictures** (portraits, icons, button symbols, frames, menu): edit `Tools/Blender/build_ui.py`, then run it. List new ones in `UI/Art.uss`.

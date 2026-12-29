@@ -13,6 +13,7 @@
 .period-font .prompt-text { font-size: 23px; }
 .period-font .speaker { font-size: 22px; }
 .period-font .caption { font-size: 21px; }
+.period-font .objective { font-size: 21px; }
 .period-font .text { font-size: 20px; }
 .period-font .ledger-text { font-size: 19px; }
 .period-font .log .text { font-size: 18px; }
@@ -28,6 +29,7 @@
 .period-font.text-size-1 .prompt-text { font-size: 29px; }
 .period-font.text-size-1 .speaker { font-size: 27px; }
 .period-font.text-size-1 .caption { font-size: 28px; }
+.period-font.text-size-1 .objective { font-size: 28px; }
 .period-font.text-size-1 .text { font-size: 24px; }
 .period-font.text-size-1 .side .text { font-size: 22px; }
 .period-font.text-size-1 .ledger-text { font-size: 23px; }
@@ -44,6 +46,7 @@
 .period-font.text-size-2 .prompt-text { font-size: 34px; }
 .period-font.text-size-2 .speaker { font-size: 32px; }
 .period-font.text-size-2 .caption { font-size: 33px; }
+.period-font.text-size-2 .objective { font-size: 33px; }
 .period-font.text-size-2 .text { font-size: 26px; }
 .period-font.text-size-2 .side .text { font-size: 23px; }
 .period-font.text-size-2 .ledger-text { font-size: 25px; }

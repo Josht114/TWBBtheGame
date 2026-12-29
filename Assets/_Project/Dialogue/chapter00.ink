@@ -6,29 +6,35 @@ INCLUDE common.ink
 >>> play oilman
 >>> title "1898"
 >>> shot close
->>> walk vein "Work the vein"
->>> sound thud "Pick on rock"
->>> rig 4 "Swing the pick"
+>>> take pick pickaxe tools "Pick up the pick"
+>>> use pick vein 4 strike "Break the rock"
+>>> explore "Open the vein"
 >>> sound crack
 >>> wait 1
->>> rig 2 "Set the charge"
+>>> take charge dynamite powder "Pick up the dynamite"
+>>> use charge vein 1 place "Set the charge"
+>>> explore "Blast the vein"
 >>> walk ladder "Climb out"
 >>> shot normal
+>>> climb rungs 1.2 "Climb"
 >>> sound blast "Explosion below"
+>>> clear dynamite
 >>> shake
->>> wait 2
->>> haul 12 "Climb"
+>>> climb rungs 2.4 "Climb"
 >>> sound crack "Wood splits"
 >>> shake
->>> move oilman bottom
->>> pose oilman down
+>>> fall oilman bottom
 >>> sound thud "He falls"
 >>> shot close
 >>> wait 3
 >>> hold 3 "Breathe"
 >>> flag limp
->>> pose oilman kneel
->>> haul 14 "Pull yourself up the rope"
+>>> play oilman crawl
+>>> falling rock 2.4
+>>> take ore ore ore "Take the ore"
+>>> walk rope "Crawl to the rope"
+>>> safe
+>>> climb rope 3 "Pull yourself up"
 
 >>> place desert
 >>> cast oilman start oilman_miner
@@ -37,27 +43,29 @@ INCLUDE common.ink
 >>> shot wide
 >>> music hollow
 >>> wait 2
->>> haul 12 "Drag yourself on"
->>> move oilman mid
->>> haul 12 "Keep going"
->>> move oilman far
+>>> take canteen canteen mid "Reach the canteen"
+>>> explore "Drag yourself on"
+>>> hold 2 "Drink"
+>>> stow
+>>> walk far "Keep going"
 >>> hold 3 "Rest"
->>> haul 14 "Keep going"
->>> move oilman office
+>>> walk office "Keep going"
 
 >>> place assay
 >>> cast clerk clerk townsman
 >>> cast oilman floor oilman_miner
 >>> pose oilman down
->>> play oilman
+>>> play oilman crawl
+>>> carry ore ore
 >>> shot normal
 >>> sound door "The door swings"
 >>> wait 2
+>>> use ore counter 1 place "Put down the ore"
+>>> explore "Have it weighed"
 >>> sound thud "Ore on the floorboards"
->>> hold 3 "Hold out the ore"
 >>> wait 1
 >>> shot close
->>> rig 1 "Sign the claim"
+>>> hold 1 "Sign the claim"
 >>> music off
 >>> wait 2
 >>> next

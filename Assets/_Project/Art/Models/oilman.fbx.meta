@@ -3,7 +3,32 @@ guid: ef56baacbd8b0d14bb2e2138f78f3312
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Oilman_Brass
+    second: {fileID: 2100000, guid: 56fea58779ab0eb4e8b21173a6d4c4ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Oilman_Clothes
+    second: {fileID: 2100000, guid: 22bc62342c3d27347bb6682af96ac5a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Oilman_Eye
+    second: {fileID: 2100000, guid: df5d8a8f947740a4ea7580266e97ac14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Oilman_Hair
+    second: {fileID: 2100000, guid: 71bf4dc05edcbfb41886ef287b8b7182, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: MAT_Oilman_Skin
+    second: {fileID: 2100000, guid: ff32b0585e56f6649b2041eb44c17e45, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
@@ -98,7 +123,7 @@ ModelImporter:
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
-  animationType: 0
+  animationType: 2
   humanoidOversampling: 1
   avatarSetup: 0
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1

@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Oil.World
 {
-    /// <summary>Every model by name. Models come from Tools/Blender/build_assets.py.</summary>
+    /// <summary>Every model by name. Models come from Tools/Blender: most from build_assets.py and share the palette,
+    /// and the realistic ones bring materials of their own.</summary>
     [CreateAssetMenu(menuName = "Oil/Art Library")]
     public class ArtLibrary : ScriptableObject
     {
@@ -32,7 +33,11 @@ namespace Oil.World
             {
                 Material[] slots = part.sharedMaterials;
                 for (int i = 0; i < slots.Length; i++)
-                    slots[i] = slots[i] != null && slots[i].name.Contains("Gloss") ? gloss : model == "flame" ? fire : matt;
+                {
+                    string slot = slots[i] != null ? slots[i].name : "";
+                    if (slot.StartsWith("MAT_") && !slot.Contains("Palette") && !slot.Contains("Gloss")) continue;
+                    slots[i] = slot.Contains("Gloss") ? gloss : model == "flame" ? fire : matt;
+                }
                 part.sharedMaterials = slots;
                 if (model == "flame") part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }

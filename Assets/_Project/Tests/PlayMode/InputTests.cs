@@ -2,6 +2,7 @@ using System.Collections;
 using NUnit.Framework;
 using Oil.Core;
 using Oil.Presentation;
+using Oil.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -17,13 +18,16 @@ namespace Oil.Tests.PlayMode
         private Keyboard keyboard;
         private Gamepad gamepad;
 
+        /// <summary>Otherwise the game pauses, and the tests with it, as soon as another window is in front.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void KeepRunning() => Application.runInBackground = true;
+
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             // Batch mode never has focus, and unfocused input is ignored by default.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            Application.runInBackground = true;
             keyboard = InputSystem.AddDevice<Keyboard>();
             gamepad = InputSystem.AddDevice<Gamepad>();
             yield return driver.Open();
@@ -37,7 +41,6 @@ namespace Oil.Tests.PlayMode
             if (gamepad.added) InputSystem.RemoveDevice(gamepad);
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.ResetAndDisableNonBackgroundDevices;
             InputSystem.settings.editorInputBehaviorInPlayMode = default;
-            Application.runInBackground = false;
             yield return driver.Close();
         }
 
@@ -46,28 +49,112 @@ namespace Oil.Tests.PlayMode
         private static IEnumerator WaitFor(Waiting what) =>
             GameDriver.Until(() => GameDriver.Story.Waiting == what, 20, what.ToString());
 
-        [UnityTest]
-        public IEnumerator Keyboard_WalksToTheVeinAndWorksIt()
+        private IEnumerator Press(Key key)
         {
-            yield return WaitFor(Waiting.Walk);
-            Vector3 start = GameDriver.Story.Stage.Player.transform.position;
+            Keys(key);
+            yield return new WaitForSeconds(0.1f);
+            Keys();
+        }
+
+        [UnityTest]
+        public IEnumerator Keyboard_FindsThePick_AndBreaksTheRock()
+        {
+            yield return WaitFor(Waiting.Explore);
+            StoryScreen story = GameDriver.Story;
+            Vector3 start = story.Stage.Player.transform.position;
             Keys(Key.D, Key.W);
             yield return new WaitForSeconds(0.5f);
-            Vector3 moved = GameDriver.Story.Stage.Player.transform.position - start;
+            Vector3 moved = story.Stage.Player.transform.position - start;
             Assert.Greater(moved.x, 0.5f);
             Assert.Greater(moved.z, 0.5f);
             Keys();
             yield return null;
-            // E from far away walks there; E again starts the work.
+            // E from far away walks to the next thing; E again picks it up.
+            yield return Press(Key.E);
+            yield return GameDriver.Until(() => story.Stage.PlayerDistance("tools") < 0.5f, 10, "walking there");
+            Assert.IsNull(story.Holding);
+            yield return Press(Key.E);
+            yield return GameDriver.Until(() => story.Holding == "pick", 3, "picking it up");
+            yield return new WaitForSeconds(0.6f);
+            yield return Press(Key.E);
+            yield return GameDriver.Until(() => story.Stage.PlayerDistance("vein") < 0.5f, 10, "walking to the vein");
+            // Holding the key goes on swinging.
             Keys(Key.E);
-            yield return new WaitForSeconds(0.1f);
+            yield return GameDriver.Until(() => story.Holding == null, 8, "breaking the rock");
             Keys();
-            yield return GameDriver.Until(() => GameDriver.Story.Stage.PlayerDistance("vein") < 1f, 10, "walking there");
-            Assert.AreEqual(Waiting.Walk, GameDriver.Story.Waiting);
+        }
+
+        [UnityTest]
+        public IEnumerator Keyboard_RunsWithShift()
+        {
+            yield return WaitFor(Waiting.Explore);
+            Transform man = GameDriver.Story.Stage.Player.transform;
+            var gone = new float[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float from = man.position.x;
+                if (i == 0) Keys(Key.D); else Keys(Key.A, Key.LeftShift);
+                yield return new WaitForSeconds(0.5f);
+                Keys();
+                yield return new WaitForSeconds(0.1f);
+                gone[i] = Mathf.Abs(man.position.x - from);
+            }
+            Assert.Greater(gone[1], gone[0] * 1.25f);
+        }
+
+        [UnityTest]
+        public IEnumerator Keyboard_ClimbsTheLadder_ThenFalls()
+        {
+            GameSettings.Gentle = true;
+            Time.timeScale = 10f;
+            yield return GameDriver.Until(() =>
+            {
+                if (GameDriver.Story.Waiting == Waiting.Climb) return true;
+                GameDriver.Story.Press();
+                return false;
+            }, 40, "reaching the ladder");
+            Time.timeScale = 1f;
+            Transform man = GameDriver.Story.Stage.Player.transform;
+            Assert.Less(man.position.y, 0.3f);
+            Keys(Key.W);
+            yield return GameDriver.Until(() => man.position.y > 0.5f, 2, "going up as you push up");
+            Keys();
+            yield return new WaitForSeconds(0.6f);
+            float height = man.position.y;
+            yield return new WaitForSeconds(0.4f);
+            Assert.AreEqual(height, man.position.y, 0.1f, "and stays there when you stop");
             Keys(Key.E);
-            yield return new WaitForSeconds(0.1f);
+            float highest = 0;
+            yield return GameDriver.Until(() =>
+            {
+                highest = Mathf.Max(highest, man.position.y);
+                return GameDriver.Story.Waiting == Waiting.Act;
+            }, 12, "the fall");
             Keys();
-            yield return WaitFor(Waiting.Work);
+            Assert.Greater(highest, 1.8f);
+            Assert.Less(man.position.y, 0.3f, "he falls");
+            Assert.Less(GameDriver.Story.Stage.PlayerDistance("bottom"), 0.3f);
+        }
+
+        [UnityTest]
+        public IEnumerator Hazards_KnockYouBack_UnlessGentle()
+        {
+            yield return WaitFor(Waiting.Explore);
+            StageView stage = GameDriver.Story.Stage;
+            int hits = 0;
+            stage.Hazards.Hit += _ => hits++;
+            stage.Hazards.Flare("start");
+            Vector3 start = stage.Player.transform.position;
+            yield return new WaitForSeconds(2f);
+            Assert.AreEqual(0, hits, "there is time to move away");
+            yield return GameDriver.Until(() => hits > 0, 4, "the fire");
+            yield return new WaitForSeconds(0.6f);
+            Assert.Greater((stage.Player.transform.position - start).magnitude, 0.8f);
+            Assert.AreEqual(Waiting.Explore, GameDriver.Story.Waiting);
+            stage.Player.transform.position = start;
+            stage.Hazards.Gentle = GameSettings.Gentle = true;
+            yield return new WaitForSeconds(4.5f);
+            Assert.AreEqual(1, hits);
         }
 
         [UnityTest]
@@ -95,7 +182,7 @@ namespace Oil.Tests.PlayMode
         [UnityTest]
         public IEnumerator Escape_PausesAndResumes()
         {
-            yield return WaitFor(Waiting.Walk);
+            yield return WaitFor(Waiting.Explore);
             for (int i = 0; i < 2; i++)
             {
                 Keys(Key.Escape);
@@ -173,7 +260,7 @@ namespace Oil.Tests.PlayMode
             Assert.IsFalse(GameDriver.Root.ClassListContains("period-font"));
             yield return Tap(GamepadButton.DpadDown);
             yield return Tap(GamepadButton.South);
-            Assert.IsTrue(GameSettings.NoTiming);
+            Assert.IsTrue(GameSettings.Gentle);
             for (int i = 0; i < 4; i++) yield return Tap(GamepadButton.DpadDown);
             Assert.AreEqual("volume", Focused());
             yield return Tap(GamepadButton.DpadLeft);
@@ -243,7 +330,7 @@ namespace Oil.Tests.PlayMode
         [UnityTest]
         public IEnumerator Gamepad_PromptsFollowTheDevice_AndUnpluggingPauses()
         {
-            yield return WaitFor(Waiting.Walk);
+            yield return WaitFor(Waiting.Explore);
             VisualElement glyph = GameDriver.Root.Q("prompt").Q(className: "glyph");
             yield return Tap(GamepadButton.DpadUp);
             Assert.IsTrue(glyph.ClassListContains("glyph-pad-south"));

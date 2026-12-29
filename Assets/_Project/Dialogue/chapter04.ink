@@ -12,7 +12,10 @@ INCLUDE common.ink
 son: It's making a different noise!
 associate: He's right, you know. Listen to that.
 >>> walk stage "Listen"
->>> drill 6 "Hold her steady"
+>>> use hands valve1 3 turn "Close the valve"
+>>> use hands valve2 3 turn "Close the valve"
+>>> shake
+>>> explore "Shut her in: close both valves"
 associate: Pressure's wrong. Pressure's all wrong...
 >>> stopsound
 >>> wait 1
@@ -28,15 +31,17 @@ associate: Pressure's wrong. Pressure's all wrong...
 >>> sound gusher "Oil roaring into the air"
 >>> music dread
 >>> shot wide
+>>> falling timber 2.2
 >>> walk wreck "Get to {son}"
 >>> shot close
 His mouth is moving. He's shouting the same thing again and again, and he can't tell that he's shouting.
 son: Where's the noise? Where's it gone? Where am I?
->>> hold 2 "Lift him"
->>> hide son
->>> haul 16 "Carry him"
->>> move oilman shack
->>> cast son shack son
+>>> shot normal
+>>> take son person wreck "Lift him"
+>>> use son shack 1 place "Put him down"
+>>> explore "Carry him to the shack"
+>>> safe
+>>> shot close
 >>> sound blast "The gas lights"
 >>> fire derrick
 >>> shake
@@ -54,13 +59,11 @@ associate: {oilman_short}! We need you! It'll take the tank!
 * [Look at the fire]
     It is two hundred feet high. It is an ocean, standing on its end, and it's his.
 -
->>> hold 6 "Pull your sleeve free"
+>>> drag son crew 2 "Pull your sleeve free"
 >>> kinship -15
 son: Don't go! Don't... Dad!
 {has("stayed"): oilman: Stay there. I'll come back. {son}. I'll come back.|oilman: Stay there.}
 The boy watches his lips and gets none of it.
->>> move oilman crew
->>> move associate crew2
 >>> walk crew "Go to the fire"
 >>> music triumph
 associate: Is he all right? The boy?
@@ -72,13 +75,24 @@ associate: Is he all right? The boy?
     associate: I asked you about the boy.
     >>> contempt 6
 -
->>> drill 9 "Hold the line on the hoses"
-{slips() > 2: associate: We've lost the second hose!}
+>>> shot normal
+>>> flare fire1 fire2
+>>> falling timber 2.6
+>>> take water bucket water "Pick up a bucket"
+>>> take water bucket water "Pick up a bucket"
+>>> use water throw1 1 pour "Throw the water"
+>>> use water throw2 1 pour "Throw the water"
+>>> explore "Keep it off the tank: put out both fires"
+{slips() > 1: associate: Your coat's alight, {oilman_short}! Stand still!}
 associate: Water won't touch it. We'll have to take the air off it.
->>> walk charge "Fetch the dynamite"
->>> rig 3 "Set the charge"
+>>> flare fire3
+>>> take charge dynamite powder "Pick up the dynamite"
+>>> use charge charge 1 place "Set the charge"
+>>> walk clear "Get clear"
+>>> safe
 associate: Clear! Everybody clear!
 >>> sound blast "Dynamite"
+>>> clear dynamite
 >>> shake
 >>> firesout
 >>> stopsound
@@ -110,6 +124,7 @@ oilman: You'll be right as rain. They've got a man in the city for this.
     The floor shakes for a while. Then it doesn't.
     >>> kinship -4
 -
+>>> look door "Try the door :: It opens. You knew it would. You only wanted to feel it shut."
 >>> walk window "Go to the window"
 Everything out there is hammering, and none of it makes a sound.
 >>> wait 2
@@ -141,7 +156,7 @@ oilman: Heal him! Go on! Go and put your hands on him, and heal him!
 - else:
     >>> pose preacher kneel
     >>> shot close
-    >>> hold 3 "Drag him"
+    >>> drag preacher edge 2 "Drag him"
     >>> sound thud "Mud"
     >>> pose preacher down
     preacher: Please... please...

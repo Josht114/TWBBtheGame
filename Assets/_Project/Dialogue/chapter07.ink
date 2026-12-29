@@ -38,6 +38,7 @@ There's a telegram from your father. It's quite short, and he's got the date rig
 >>> sound crack "China"
 butler: That was the last of the blue ones, sir.
 oilman: Set up the green.
+>>> look front "Look at the floor :: There are eleven shell cases on the marble. The butler picks them up on Fridays."
 >>> walk hall "Cross the hall"
 {contempt() < 50: There are still a few good chairs. He sits in them in turn, so that they last.|He sold the furniture out of these rooms, or shot it. Nobody lights the lamps at that end.}
 >>> walk window "Look round"
@@ -167,7 +168,8 @@ The boy laughs so hard that he drops the gun. There were never any quail.
 >>> shot close
 He's nine, and too long for the chair. He's been asleep since the second column of figures.
 oilman: Best of us. Come on. Up.
->>> hold 4 "Carry him"
+>>> take son person son "Lift him"
+>>> walk door "Carry him home"
 He carries him all the way, though the boy woke up at the door, and they both know it.
 -> out
 
@@ -191,7 +193,9 @@ The boy falls asleep somewhere in the pump.
 >>> music tender
 >>> shot close
 It is a crate, lined with a coat. There's nobody else in the yard, and nobody to be a family man for.
->>> hold 4 "Rock it"
+>>> hold 1 "Pick him up"
+>>> carry son bundle
+>>> hold 4 "Rock him"
 {has("held_baby"): He stays until the light's gone. There isn't a reason. He'd have found one, if anybody had asked.|He stays a minute longer than he needs to. He looks round to see if anybody saw.}
 -> out
 

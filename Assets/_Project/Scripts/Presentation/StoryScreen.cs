@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Oil.Core;
 using Oil.Interaction;
 using Oil.Narrative;
@@ -14,7 +15,7 @@ using UnityEngine.UIElements;
 namespace Oil.Presentation
 {
     /// <summary>What the story is waiting for the player to do.</summary>
-    public enum Waiting { Nothing, Line, Choice, Walk, Work, Blank }
+    public enum Waiting { Nothing, Line, Choice, Explore, Climb, Drag, Act }
 
     /// <summary>
     /// Plays a chapter: takes steps from the ink story and puts them on the stage and screen.
@@ -27,6 +28,8 @@ namespace Oil.Presentation
         // A press that finished one step must not also answer the next.
         private const float InputGap = 0.15f;
         private const float ReplaySeconds = 14f;
+        private const float RungGap = 0.35f;
+        private const string BareHands = "hands";
 
         [SerializeField] private StageView stage;
         [SerializeField] private StageCamera stageCamera;
@@ -36,24 +39,27 @@ namespace Oil.Presentation
         private readonly List<Button> choiceButtons = new List<Button>();
         private GameRoot game;
         private StoryRunner runner;
-        private VisualElement root, dialogue, choices, task, fade, title, prompt, portrait, taskBar;
-        private Label speakerLabel, lineLabel, caption, promptText, taskHint, taskName, titleLabel;
-        private Glyph taskGlyph;
-        private Gauge gauge;
-        private VisualElement taskFill, taskBand, taskMarker;
+        private VisualElement root, dialogue, choices, fade, title, prompt, portrait;
+        private Label speakerLabel, lineLabel, caption, objective, promptText, titleLabel;
+        private Glyph promptGlyph;
         private PauseMenu pause;
-        private InputAction move, interact;
+        private InputAction move, interact, run;
+        private readonly Errand errand = new Errand();
+        private readonly Dictionary<Deed, GameObject> things = new Dictionary<Deed, GameObject>();
+        private Vector3? clickedGround;
+        private int hits;
         private bool clicked, pointerHeld, crawling, deaf, dark;
         private int chosen = -1, highlighted;
         private float ready, captionUntil, shake, lastStick;
-        private string speaker, walkAnchor, walkLabel;
-        private WorkTask work;
+        private string speaker;
 
         public Waiting Waiting { get; private set; }
         public StageView Stage => stage;
         public IReadOnlyList<StoryChoice> Choices => runner.Choices;
         public string Speaker => speaker;
         public string LineText => lineLabel.text;
+        public string PromptText => promptText.text;
+        public string Holding => errand.Holding;
 
         private void Start()
         {
@@ -69,7 +75,6 @@ namespace Oil.Presentation
 
             dialogue = root.Q("dialogue");
             choices = root.Q("choices");
-            task = root.Q("task");
             fade = root.Q("fade");
             title = root.Q("title-card");
             speakerLabel = root.Q<Label>("speaker");
@@ -78,30 +83,25 @@ namespace Oil.Presentation
             prompt = root.Q("prompt");
             promptText = root.Q<Label>("prompt-text");
             portrait = root.Q("portrait");
-            taskBar = root.Q("task-bar");
-            taskHint = root.Q<Label>("task-hint");
-            taskName = root.Q<Label>("task-name");
+            objective = root.Q<Label>("objective");
             titleLabel = root.Q<Label>("title");
-            taskFill = root.Q("task-fill");
-            taskBand = root.Q("task-band");
-            taskMarker = root.Q("task-marker");
-            foreach (VisualElement hidden in new[] { dialogue, choices, task, title, caption, prompt }) Show(hidden, false);
+            foreach (VisualElement hidden in new[] { dialogue, choices, title, caption, prompt, objective }) Show(hidden, false);
 
             move = game.Controls.FindAction("Move", true);
             interact = game.Controls.FindAction("Interact", true);
-            prompt.Insert(0, new Glyph(interact));
+            run = game.Controls.FindAction("Run", true);
+            promptGlyph = new Glyph(interact);
+            prompt.Insert(0, promptGlyph);
             dialogue.Q("continue-key").Add(new Glyph(interact));
             Glyph.Mark(root.Q<Button>("pause"), game.Controls.FindAction("Pause", true));
-            taskGlyph = new Glyph(interact);
-            root.Q("task-hint-row").Insert(0, taskGlyph);
-            gauge = new Gauge();
-            task.Insert(task.IndexOf(taskBar), gauge);
             VisualElement surface = root.Q("surface");
-            surface.RegisterCallback<PointerDownEvent>(_ => { clicked = true; pointerHeld = true; });
+            surface.RegisterCallback<PointerDownEvent>(_ => { clicked = true; pointerHeld = true; clickedGround = GroundUnderPointer(); });
             surface.RegisterCallback<PointerUpEvent>(_ => pointerHeld = false);
             surface.RegisterCallback<PointerLeaveEvent>(_ => pointerHeld = false);
             prompt.RegisterCallback<PointerDownEvent>(e => { e.StopPropagation(); Press(); });
 
+            stage.Hazards.Hit += Struck;
+            stage.Hazards.Landed += () => { sound.Play("thud"); shake = Mathf.Max(shake, 0.25f); };
             pause = new PauseMenu(root, game, "Your place is saved at the start of each scene.");
             map.gameObject.SetActive(false);
             runner = new StoryRunner(game.CurrentChapter.StoryJson, game.State, game.Names, () => GameSettings.SkipIntense);
@@ -149,12 +149,12 @@ namespace Oil.Presentation
 
         // --- What the player can do. The buttons and keys call these, and so do the tests. ---
 
-        /// <summary>Continue, use the thing in front of you, or walk to it if it is far away.</summary>
+        /// <summary>Continue, use the thing in front of you, or walk to the next one if none is near.</summary>
         public void Press()
         {
-            if (Waiting == Waiting.Walk && stage.PlayerDistance(walkAnchor) > ReachDistance)
-                stage.Player.WalkTo(stage.Anchor(walkAnchor));
-            else if (Waiting != Waiting.Nothing && Waiting != Waiting.Choice) clicked = true;
+            if (Waiting == Waiting.Nothing || Waiting == Waiting.Choice) return;
+            clicked = true;
+            clickedGround = null;
         }
 
         public void Pick(int index)
@@ -167,7 +167,12 @@ namespace Oil.Presentation
         private IEnumerator Say(StoryStep step)
         {
             yield return Reveal();
-            speaker = step.speaker;
+            yield return Tell(step.speaker, step.text);
+        }
+
+        private IEnumerator Tell(string who, string text)
+        {
+            speaker = who;
             bool spoken = speaker != null;
             Show(speakerLabel, spoken);
             if (spoken) speakerLabel.text = game.Names.Get(speaker);
@@ -175,7 +180,7 @@ namespace Oil.Presentation
             if (spoken) UiArt.Set(portrait, "portrait-", stage.ModelOf(speaker) ?? speaker);
             dialogue.EnableInClassList("with-portrait", spoken);
             bool lipReading = deaf && spoken && speaker != stage.PlayerId;
-            lineLabel.text = lipReading ? LipRead(step.text) : step.text;
+            lineLabel.text = lipReading ? LipRead(text) : text;
             lineLabel.EnableInClassList("narration", !spoken);
             Show(dialogue, true);
             stage.Speak(speaker);
@@ -259,7 +264,7 @@ namespace Oil.Presentation
                 case "play":
                     crawling = command.Args.Count > 1 && command.Arg(1) == "crawl";
                     stage.SetPlayer(Id(command.Arg(0)), command.Args.Count > 1 && command.Arg(1) == "limp");
-                    stage.Player.WalkSpeed = crawling ? 1f : 2.8f;
+                    stage.Player.WalkSpeed = Speed();
                     stageCamera.Target = stage.Focus(null);
                     stageCamera.Cut();
                     return null;
@@ -270,6 +275,7 @@ namespace Oil.Presentation
                         model = command.Arg(0), position = new Vector3(command.Number(1), 0, command.Number(2)), turn = 180, scale = 1
                     });
                     return null;
+                case "clear": stage.RemoveProps(command.Arg(0)); return null;
                 case "shot": stageCamera.Shot = command.Arg(0); return null;
                 case "shake":
                     shake = 0.6f;
@@ -290,12 +296,30 @@ namespace Oil.Presentation
                 case "music": sound.Music(command.Arg(0)); return null;
                 case "title": return Title(command.Text);
                 case "wait": return Wait(command.Number(0));
-                case "walk": return Walk(command.Arg(0), command.Text);
-                case "haul":
-                case "drill":
-                case "rig":
-                case "hold": return Work(command);
-                case "blank": return Blank();
+                case "take": Take(command); return null;
+                case "use": Use(command); return null;
+                case "look":
+                    string[] parts = command.Text.Split(new[] { " :: " }, StringSplitOptions.None);
+                    errand.Add(new Deed { Kind = DeedKind.Look, Place = command.Arg(0), Label = parts[0], Text = parts[1] });
+                    return null;
+                case "carry":
+                    errand.Carry(command.Arg(0));
+                    stage.Player.Hold(stage.Art.Spawn(command.Arg(1), stage.Root));
+                    return null;
+                case "stow": LetGo(); return null;
+                case "explore": return Explore(command.Text);
+                case "walk":
+                    errand.Add(new Deed { Kind = DeedKind.Go, Place = command.Arg(0), Label = command.Text });
+                    return Explore(null);
+                case "climb": return Climb(command);
+                case "drag": return Drag(command);
+                case "falling": stage.Hazards.Falling(command.Arg(0), command.Number(1)); return null;
+                case "flare": foreach (string place in command.Args) stage.Hazards.Flare(place); return null;
+                case "safe": stage.Hazards.Clear(); return null;
+                case "fall": stage.Find(Id(command.Arg(0))).Fall(stage.Anchor(command.Arg(1))); return null;
+                case "hold": return Act(command.Text, command.Number(0));
+                // The last prompt in the game. It does not say what it is for.
+                case "blank": return Act("", 0);
                 case "skip_years": game.Land.CreateGame(game.State.simulation).SkipTo1927(); return null;
                 case "replay": return Replay();
                 case "credits": return Credits();
@@ -313,6 +337,10 @@ namespace Oil.Presentation
             speaker = null;
             captionUntil = 0;
             sound.StopAmbience();
+            errand.Clear();
+            errand.Carry(null);
+            things.Clear();
+            crawling = false;
             stage.Place(set);
             if (stage.Current.Sound.Length > 0) sound.Play(stage.Current.Sound);
             dark = true;
@@ -355,75 +383,252 @@ namespace Oil.Presentation
             yield return new WaitForSeconds(seconds);
         }
 
-        private IEnumerator Walk(string anchor, string label)
+        // --- Exploring ---
+
+        private void Take(StageCommand command)
+        {
+            var deed = new Deed { Kind = DeedKind.Take, Item = Id(command.Arg(0)), Place = command.Arg(2), Label = command.Text, Motion = command.Arg(1) };
+            errand.Add(deed);
+            if (deed.Motion != "person") things.Add(deed, stage.Thing(command.Arg(1), deed.Place));
+        }
+
+        private void Use(StageCommand command)
+        {
+            string item = Id(command.Arg(0));
+            errand.Add(new Deed
+            {
+                Kind = DeedKind.Use, Item = item == BareHands ? null : item, Place = command.Arg(1),
+                // Without hazards to mind, one good swing is enough.
+                Times = GameSettings.Gentle ? 1 : (int)command.Number(2), Motion = command.Arg(3), Label = command.Text
+            });
+        }
+
+        /// <summary>Walks about freely until everything the story needs here is done.</summary>
+        private IEnumerator Explore(string goal)
         {
             yield return Reveal();
-            walkAnchor = anchor;
-            walkLabel = label;
             speaker = null;
+            hits = 0;
             if (!crawling) stage.Player.Pose("stand");
-            stage.ShowMarker(anchor);
-            Show(prompt, true);
-            yield return Await(Waiting.Walk, () =>
+            objective.text = goal ?? "";
+            while (!errand.Finished)
             {
-                stage.MovePlayer(move.ReadValue<Vector2>(), Time.deltaTime);
-                bool near = stage.PlayerDistance(anchor) <= ReachDistance;
-                prompt.EnableInClassList("near", near);
-                promptText.text = walkLabel;
-                if (!Pressed()) return false;
-                if (near) return true;
-                stage.Player.WalkTo(stage.Anchor(anchor));
-                return false;
-            });
-            stage.Player.Stop();
-            stage.ShowMarker(null);
+                Show(objective, !string.IsNullOrEmpty(goal));
+                Show(prompt, true);
+                stage.Hazards.Gentle = GameSettings.Gentle;
+                stage.Hazards.Active = true;
+                Deed chosenDeed = null;
+                yield return Await(Waiting.Explore, () => (chosenDeed = Roam()) != null);
+                stage.Player.Stop();
+                yield return Do(chosenDeed);
+            }
+            stage.Hazards.Active = false;
+            errand.Clear();
+            things.Clear();
+            stage.ShowMarkers(new (string, bool)[0]);
             Show(prompt, false);
+            Show(objective, false);
+            runner.Slips = hits;
         }
 
-        private IEnumerator Work(StageCommand command)
+        /// <summary>One frame of walking about. Returns what the player has just decided to do, if anything.</summary>
+        private Deed Roam()
+        {
+            stage.Hazards.Active = !pause.IsOpen;
+            bool pressed = Pressed();
+            Vector3? ground = clickedGround;
+            clickedGround = null;
+            if (stage.Knocked) return null;
+            stage.Player.WalkSpeed = Speed();
+            stage.MovePlayer(move.ReadValue<Vector2>(), Speed(), Time.deltaTime);
+
+            Deed near = null, next = null;
+            foreach (Deed deed in errand.Available)
+            {
+                float away = stage.PlayerDistance(deed.Place);
+                if (away <= ReachDistance && (near == null || away < stage.PlayerDistance(near.Place))) near = deed;
+                if (deed.Needed && (next == null || away < stage.PlayerDistance(next.Place))) next = deed;
+            }
+            Deed shown = near ?? next;
+            prompt.EnableInClassList("near", near != null);
+            promptGlyph.Show(interact);
+            promptText.text = shown.Times > 1 && near != null ? $"{shown.Label}  {shown.Count} / {shown.Times}" : shown.Label;
+            stage.ShowMarkers(errand.Available.Select(d => (d.Place, d.Needed)));
+
+            // Work already begun goes on for as long as the button is held, so nothing needs fast pressing.
+            if (near != null && near.Count > 0 && (interact.IsPressed() || pointerHeld)) return near;
+            if (!pressed) return null;
+            if (ground is Vector3 point)
+            {
+                Deed pointed = errand.Available.Where(d => (stage.Anchor(d.Place) - point).magnitude < 1.6f)
+                    .OrderBy(d => (stage.Anchor(d.Place) - point).magnitude).FirstOrDefault();
+                if (pointed != null && stage.PlayerDistance(pointed.Place) <= ReachDistance) return pointed;
+                if (pointed == null && near != null && (stage.Player.transform.position - point).magnitude < 2f) return near;
+                Vector3 there = stage.Clamp(point);
+                if (pointed == null && stage.IsFree(there)) stage.Player.WalkTo(there);
+                else stage.Player.WalkTo(stage.Anchor((pointed ?? next).Place));
+                return null;
+            }
+            if (near != null) return near;
+            stage.Player.WalkTo(stage.Anchor(next.Place));
+            return null;
+        }
+
+        private float Speed()
+        {
+            if (crawling) return 1.6f;
+            float speed = stage.Player.Limping ? 3f : 3.5f;
+            if (errand.Holding != null) return speed * 0.85f;
+            return run.IsPressed() ? speed * 1.5f : speed;
+        }
+
+        private IEnumerator Do(Deed deed)
+        {
+            Figure player = stage.Player;
+            if (deed.Kind == DeedKind.Look)
+            {
+                stage.Hazards.Active = false;
+                errand.Do(deed);
+                Show(prompt, false);
+                Show(objective, false);
+                yield return Tell(null, deed.Text);
+                yield break;
+            }
+            if (deed.Kind == DeedKind.Go)
+            {
+                errand.Do(deed);
+                yield break;
+            }
+            Vector3 place = things.TryGetValue(deed, out GameObject thing) ? thing.transform.position : stage.Anchor(deed.Place);
+            player.Face(place);
+            player.Act(deed.Kind == DeedKind.Take ? "take" : deed.Motion);
+            yield return new WaitForSeconds(0.32f);
+            // Being knocked over spoils the swing.
+            if (stage.Knocked) yield break;
+            errand.Do(deed);
+            string noise = deed.Kind == DeedKind.Take ? null
+                : deed.Motion == "pour" ? "water" : deed.Motion == "turn" ? "door" : deed.Motion == "give" ? null : "thud";
+            if (noise != null) sound.Play(noise);
+            if (deed.Motion == "strike" || deed.Motion == "dig" || deed.Motion == "turn") game.Input.Rumble(0.2f, 0.1f);
+            if (deed.Done)
+            {
+                if (deed.Kind == DeedKind.Take)
+                {
+                    if (deed.Motion == "person") stage.Find(deed.Item).CarriedBy(player);
+                    else player.Hold(thing);
+                }
+                else if (deed.Item != null) Used(deed);
+            }
+            while (player.Busy) yield return null;
+        }
+
+        private void Used(Deed deed)
+        {
+            Figure player = stage.Player;
+            if (player.Held == null)
+            {
+                Figure person = stage.Find(deed.Item);
+                person.CarriedBy(null);
+                person.transform.position = stage.Anchor(deed.Place) + new Vector3(0.8f, 0, 0.2f);
+                person.Pose("down");
+                return;
+            }
+            bool finished = errand.Holding == null;
+            if (deed.Motion == "place") stage.PutDown(finished ? player.Held : stage.Copy(player.Held), deed.Place);
+            if (deed.Motion == "pour") stage.Hazards.Douse(stage.Anchor(deed.Place));
+            if (!finished) return;
+            if (deed.Motion == "strike" || deed.Motion == "dig") stage.PutDown(player.Held, deed.Place);
+            else if (deed.Motion != "place") Destroy(player.Held);
+            player.Hold(null);
+        }
+
+        private void LetGo()
+        {
+            errand.Carry(null);
+            if (stage.Player.Held != null) Destroy(stage.Player.Held);
+            stage.Player.Hold(null);
+        }
+
+        private void Struck(Vector3 from)
+        {
+            hits++;
+            shake = 0.5f;
+            game.Input.Rumble(0.9f, 0.3f);
+            sound.Play("crack");
+            stage.Knock(from);
+        }
+
+        /// <summary>Goes up at the player's own pace: push up, or hold the button.</summary>
+        private IEnumerator Climb(StageCommand command)
         {
             yield return Reveal();
-            work = WorkTask.Create(command.Verb, command.Number(0), GameSettings.NoTiming);
-            taskName.text = command.Text;
-            bool banded = work.Marker >= 0;
-            bool dialled = banded && command.Verb == "drill";
-            Show(gauge, dialled);
-            Show(taskBar, banded && !dialled);
-            taskBar.EnableInClassList("rope", command.Verb == "haul");
-            UiArt.Set(root.Q("task-icon"), "icon-", command.Verb == "drill" ? "bit" : command.Verb);
-            taskGlyph.Show(banded && command.Verb != "rig" ? move : interact);
-            int slips = 0;
-            Show(task, true);
-            yield return Await(Waiting.Work, () =>
+            Figure player = stage.Player;
+            float top = command.Number(1), height = player.Height;
+            promptText.text = command.Text;
+            promptGlyph.Show(move);
+            prompt.AddToClassList("near");
+            Show(prompt, true);
+            yield return Await(Waiting.Climb, () =>
             {
-                Vector2 stick = move.ReadValue<Vector2>();
-                bool pressed = Pressed();
-                work.Tick(Time.deltaTime, new WorkInput { x = stick.x, y = stick.y, pressed = pressed, held = interact.IsPressed() || pointerHeld });
-                if (work.Mistakes > slips) game.Input.Rumble(0.5f, 0.2f);
-                slips = work.Mistakes;
-                taskHint.text = work.Hint.Replace("Interact", Glyph.KeyName(interact));
-                taskFill.style.width = Length.Percent(work.Progress * 100);
-                if (dialled) gauge.Show(work.Marker, work.BandStart, work.BandEnd);
-                else if (banded)
-                {
-                    taskBand.style.left = Length.Percent(work.BandStart * 100);
-                    taskBand.style.width = Length.Percent((work.BandEnd - work.BandStart) * 100);
-                    taskMarker.style.left = Length.Percent(work.Marker * 100);
-                }
-                return work.Done;
+                float up = move.ReadValue<Vector2>().y;
+                if (interact.IsPressed() || pointerHeld) up = 1;
+                height += up * (player.Limping || crawling ? 0.8f : 1.2f) * Time.deltaTime;
+                if (Pressed()) height += 0.2f;
+                height = Mathf.Clamp(height, 0, top);
+                player.Climb(stage.Anchor(command.Arg(0)), height, Mathf.FloorToInt(height / RungGap) % 2 == 0 ? -1 : 1);
+                return height >= top;
             });
-            Show(task, false);
-            runner.Slips = work.Mistakes;
+            Show(prompt, false);
         }
 
-        /// <summary>The last prompt in the game. It does not say what it is for.</summary>
-        private IEnumerator Blank()
+        /// <summary>Walks away with someone holding on, or being pulled along, until far enough from the start.</summary>
+        private IEnumerator Drag(StageCommand command)
         {
-            promptText.text = "";
-            prompt.RemoveFromClassList("near");
+            yield return Reveal();
+            Figure player = stage.Player, other = stage.Find(Id(command.Arg(0)));
+            Vector3 start = player.transform.position;
+            float metres = command.Number(2);
+            player.Pose("stand");
+            player.WalkSpeed = 0.9f;
+            promptText.text = command.Text;
+            promptGlyph.Show(move);
+            prompt.AddToClassList("near");
             Show(prompt, true);
-            yield return Await(Waiting.Blank, () => Pressed());
+            yield return Await(Waiting.Drag, () =>
+            {
+                stage.MovePlayer(move.ReadValue<Vector2>(), 0.9f, Time.deltaTime);
+                if (Pressed()) player.WalkTo(stage.Anchor(command.Arg(1)));
+                Vector3 gap = player.transform.position - other.transform.position;
+                gap.y = 0;
+                if (gap.magnitude > 0.8f) other.transform.position += gap - gap.normalized * 0.8f;
+                other.Face(player.transform.position);
+                Vector3 gone = player.transform.position - start;
+                gone.y = 0;
+                return gone.magnitude >= metres;
+            });
+            player.Stop();
             Show(prompt, false);
+        }
+
+        /// <summary>One thing to do on the spot, in the player's own time, and then a pause to let it sit.</summary>
+        private IEnumerator Act(string label, float seconds)
+        {
+            yield return Reveal();
+            promptText.text = label;
+            promptGlyph.Show(interact);
+            prompt.EnableInClassList("near", label.Length > 0);
+            Show(prompt, true);
+            yield return Await(Waiting.Act, () => Pressed());
+            Show(prompt, false);
+            yield return new WaitForSeconds(seconds * 0.5f);
+        }
+
+        private static Vector3? GroundUnderPointer()
+        {
+            if (Pointer.current == null) return null;
+            Ray ray = Camera.main.ScreenPointToRay(Pointer.current.position.ReadValue());
+            if (ray.direction.y > -0.01f) return null;
+            return ray.GetPoint(-ray.origin.y / ray.direction.y);
         }
 
         private IEnumerator Replay()

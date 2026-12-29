@@ -641,6 +641,55 @@ def dynamite(s):
     s.box((0, 0, 0.09), (0.21, 0.05, 0.2), "canvas").beam((0, -0.2, 0.12), (0.1, -0.42, 0.22), 0.015, "bone")
 
 
+def pickaxe(s):
+    s.beam((0, 0, 0), (0, 0, 0.9), 0.05, "wood_pale")
+    s.beam((0, 0, 0.86), (0, -0.34, 0.76), 0.06, "iron").beam((0, 0, 0.86), (0, 0.3, 0.78), 0.06, "iron")
+
+
+def shovel(s):
+    s.beam((0, 0, 0.25), (0, 0, 1.15), 0.045, "wood_pale").box((0, 0, 1.17), (0.2, 0.05, 0.05), "wood")
+    s.box((0, 0, 0.14), (0.24, 0.04, 0.3), "steel")
+
+
+def valve(s):
+    s.cyl((0, 0, 0.45), 0.12, 0.9, "iron", n=8).cyl((0, 0, 0.06), 0.24, 0.12, "iron", n=8)
+    s.cyl((0, -0.2, 0.85), 0.05, 0.3, "steel", rot=(90, 0, 0), n=6)
+    for i in range(8):
+        a, b = math.pi * i / 4, math.pi * (i + 1) / 4
+        s.beam((math.cos(a) * 0.3, -0.34, 0.85 + math.sin(a) * 0.3), (math.cos(b) * 0.3, -0.34, 0.85 + math.sin(b) * 0.3), 0.05, "red")
+    s.box((0, -0.34, 0.85), (0.58, 0.04, 0.05), "red").box((0, -0.34, 0.85), (0.05, 0.04, 0.58), "red")
+
+
+def book(s):
+    s.box((0, 0, 0.03), (0.2, 0.28, 0.06), "leather").box((0.012, 0, 0.03), (0.19, 0.26, 0.045), "bone")
+
+
+def stake(s):
+    s.beam((0, 0, 0), (0, 0, 0.85), 0.06, "wood_pale").box((0.11, 0, 0.74), (0.2, 0.02, 0.15), "red")
+
+
+def timber(s):
+    s.box((0, 0, 0.13), (2.1, 0.24, 0.24), "charcoal", rot=(0, 3, 0)).box((0.5, 0.12, 0.16), (0.7, 0.2, 0.18), "wood_dark", rot=(0, -8, 24))
+
+
+def canteen(s):
+    s.cyl((0, 0, 0.15), 0.15, 0.1, "canvas", rot=(90, 0, 0), n=10).cyl((0, 0, 0.33), 0.035, 0.08, "steel", n=6)
+
+
+def ore(s):
+    s.blob((0, 0, 0.1), (0.3, 0.26, 0.24), "rock_dark", 21).blob((0.05, -0.08, 0.13), (0.14, 0.12, 0.14), "steel", 22)
+
+
+def drill_pipe(s):
+    s.cyl((0, 0, 0.09), 0.08, 1.7, "steel", rot=(0, 90, 0), n=8)
+    for x in (-0.85, 0.85):
+        s.cyl((x, 0, 0.09), 0.11, 0.16, "iron", rot=(0, 90, 0), n=8)
+
+
+def bundle(s):
+    s.blob((0, 0, 0.13), (0.5, 0.27, 0.25), "coat2", 23).blob((-0.19, -0.02, 0.17), (0.17, 0.17, 0.17), "skin", 24)
+
+
 def school(s):
     s.box((0, 0, 1.6), (6.5, 4.5, 3.2), "red").gable((0, 0, 3.2), (7.2, 5.2, 1.7), "shingle")
     s.box((0, -2.28, 1.1), (1.1, 0.08, 2.2), "white")
@@ -673,7 +722,8 @@ PROPS = {f.__name__: f for f in (
     fence, tree, bush, grass, rock, rock_wall, mine_frame, windlass, ladder, crate, barrel, bucket, table, table_cloth, chair,
     desk, lamp, bed, cradle, pew, pulpit, cross, tent, campfire, bedroll, grave, pipe, oil_pool, flame, mansion_column,
     mansion_wall, staircase, sofa, chandelier, bowling_lane, bowling_pins, bowling_pin, ball_return, dynamite, school,
-    school_shell, store)}
+    school_shell, store, pickaxe, shovel, valve, book, stake, timber, canteen, ore, drill_pipe, bundle)}
+REALISTIC = {"oilman"}  # their FBX comes from realistic_game.py; the blocky shape here is only for the portraits
 BUDGETS = {"person": 1500, "prop": 500, "building": 2000}
 BUILDINGS = {"derrick", "derrick_burnt", "house", "shack", "church", "tank", "walking_beam", "train_car", "windmill",
              "school", "school_shell", "store", "motorcar", "rock_wall", "bowling_pins", "staircase", "wagon"}
@@ -770,7 +820,8 @@ def main():
         kind = "person" if name in PEOPLE else "building" if name in BUILDINGS else "prop"
         if count > BUDGETS[kind]:
             over.append(f"{name}: {count} triangles, budget {BUDGETS[kind]}")
-        export(name)
+        if name not in REALISTIC:
+            export(name)
         print(f"ASSET {name} {count}")
     if sheet:
         contact_sheet(sheet, args or everything)

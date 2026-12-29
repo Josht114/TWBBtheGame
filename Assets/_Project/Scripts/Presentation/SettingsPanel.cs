@@ -97,7 +97,7 @@ namespace Oil.Presentation
                 ApplyTextStyle(root);
                 Rebuild("font");
             }));
-            Switch("no-timing", "Physical work without timing", GameSettings.NoTiming, v => GameSettings.NoTiming = v);
+            Switch("gentle", "Gentle action: nothing knocks you over", GameSettings.Gentle, v => GameSettings.Gentle = v);
             Switch("skip-intense", "Summarise the most violent scenes", GameSettings.SkipIntense, v => GameSettings.SkipIntense = v);
             Switch("captions", "Describe sounds on screen", GameSettings.SoundCaptions, v => GameSettings.SoundCaptions = v);
             Switch("vibration", "Gamepad vibration", GameSettings.Vibration, v => GameSettings.Vibration = v);
@@ -109,7 +109,7 @@ namespace Oil.Presentation
 
             InputAction move = game.Controls.FindAction("Move", true);
             foreach (string part in new[] { "up", "down", "left", "right" }) KeyRow("Move " + part, move, move.bindings.IndexOf(b => b.name == part));
-            string[] actions = { "Interact", "Back", "Next Week", "Promises", "Underground", "Pause" };
+            string[] actions = { "Interact", "Run", "Back", "Next Week", "Promises", "Underground", "Pause" };
             foreach (string name in actions) KeyRow(name, name, "Keyboard");
             foreach (string name in actions) KeyRow("Gamepad: " + name, name, "Gamepad");
             Row("Keys and buttons", Button("reset-keys", "Reset to defaults", () =>

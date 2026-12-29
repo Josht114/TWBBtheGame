@@ -14,7 +14,8 @@ namespace Oil.World
         private static readonly HashSet<string> Passable = new HashSet<string>
         {
             "rail", "grass", "oil_pool", "bowling_lane", "ladder", "flame", "grave", "chandelier", "mine_frame", "bedroll",
-            "bush", "dynamite", "bowling_pin", "bucket", "school_shell", "staircase", "lamp"
+            "bush", "dynamite", "bowling_pin", "bucket", "school_shell", "staircase", "lamp", "pickaxe", "shovel", "stake",
+            "timber", "canteen", "ore", "drill_pipe", "bundle", "book"
         };
 
         [SerializeField] private ArtLibrary art;
@@ -23,11 +24,18 @@ namespace Oil.World
         private readonly Dictionary<Color, Material> materials = new Dictionary<Color, Material>();
         private readonly Dictionary<string, Figure> cast = new Dictionary<string, Figure>();
         private readonly List<Bounds> solids = new List<Bounds>();
+        private readonly List<GameObject> props = new List<GameObject>();
+        private readonly List<Transform> markers = new List<Transform>();
         private readonly List<Light> flames = new List<Light>();
         private Dictionary<string, StageSet> sets;
         private Transform root;
-        private Transform marker;
         private Light sun;
+        private Vector3 knock;
+
+        public Transform Root => root;
+        public StageHazards Hazards { get; private set; }
+
+        private void Awake() => Hazards = gameObject.AddComponent<StageHazards>();
 
         public ArtLibrary Art => art;
         public StageSet Current { get; private set; }
@@ -60,14 +68,15 @@ namespace Oil.World
             }
             foreach (PropDef prop in set.Props) AddProp(prop);
             foreach (LampDef lamp in set.Lamps) AddLight(lamp.position, lamp.range, lamp.power, new Color(1f, 0.78f, 0.5f));
-
-            marker = Box(Vector3.zero, new Vector3(0.7f, 0.03f, 0.7f), new Color(1f, 0.82f, 0.3f), 45).transform;
-            marker.gameObject.SetActive(false);
         }
 
         /// <summary>Removes the set and everyone on it.</summary>
         public void Clear()
         {
+            Hazards.Clear();
+            props.Clear();
+            markers.Clear();
+            knock = Vector3.zero;
             if (root != null) Object.Destroy(root.gameObject);
             root = null;
             cast.Clear();
@@ -104,6 +113,7 @@ namespace Oil.World
             GameObject made = art.Spawn(prop.model, root);
             made.transform.SetPositionAndRotation(prop.position, Quaternion.Euler(0, prop.turn, 0));
             made.transform.localScale = Vector3.one * prop.scale;
+            props.Add(made);
             if (Passable.Contains(prop.model) || prop.position.y > 1f) return;
             solids.Add(BoundsOf(made));
         }
@@ -125,6 +135,63 @@ namespace Oil.World
                 if (point.x > solid.min.x && point.x < solid.max.x && point.z > solid.min.z && point.z < solid.max.z) return false;
             return true;
         }
+
+        /// <summary>A point someone could walk to, or the nearest place to it inside the walls.</summary>
+        public Vector3 Clamp(Vector3 point) => new Vector3(
+            Mathf.Clamp(point.x, Current.Bounds.xMin, Current.Bounds.xMax), 0, Mathf.Clamp(point.z, Current.Bounds.yMin, Current.Bounds.yMax));
+
+        // --- Things to pick up and use ---
+
+        /// <summary>The model already standing by a place, or else a new one put there.</summary>
+        public GameObject Thing(string model, string anchor)
+        {
+            Vector3 place = Anchor(anchor);
+            GameObject best = null;
+            foreach (GameObject prop in props)
+                if (prop.name == model && Flat(prop.transform.position - place) < 2.2f
+                    && (best == null || Flat(prop.transform.position - place) < Flat(best.transform.position - place))) best = prop;
+            if (best != null) props.Remove(best);
+            else
+            {
+                best = art.Spawn(model, root);
+                best.transform.position = place;
+            }
+            return best;
+        }
+
+        /// <summary>Leaves something standing at a place.</summary>
+        public void PutDown(GameObject thing, string anchor)
+        {
+            thing.transform.SetPositionAndRotation(Anchor(anchor) + new Vector3(0.35f, 0, 0.35f), Quaternion.Euler(0, 180, 0));
+            props.Add(thing);
+        }
+
+        /// <summary>Takes away every prop of one kind, such as dynamite once it has gone off.</summary>
+        public void RemoveProps(string model)
+        {
+            foreach (GameObject prop in props) if (prop.name == model) Object.Destroy(prop);
+            props.RemoveAll(p => p.name == model);
+        }
+
+        public GameObject Copy(GameObject thing)
+        {
+            GameObject made = Object.Instantiate(thing, root);
+            made.name = thing.name;
+            return made;
+        }
+
+        /// <summary>A dark patch on the ground under something falling.</summary>
+        public GameObject Shadow(Vector3 place)
+        {
+            GameObject shadow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Object.Destroy(shadow.GetComponent<Collider>());
+            shadow.transform.SetParent(root, false);
+            shadow.transform.position = place + Vector3.up * 0.03f;
+            shadow.GetComponent<Renderer>().sharedMaterial = Plain(new Color(0.42f, 0.06f, 0.03f));
+            return shadow;
+        }
+
+        private static float Flat(Vector3 gap) => new Vector2(gap.x, gap.z).magnitude;
 
         // --- People ---
 
@@ -177,14 +244,33 @@ namespace Oil.World
         private static float Distance(Figure a, Figure b) => (a.transform.position - b.transform.position).sqrMagnitude;
 
         /// <summary>Moves the player, sliding along anything solid.</summary>
-        public void MovePlayer(Vector2 input, float seconds)
+        /// <param name="speed">Metres a second.</param>
+        public void MovePlayer(Vector2 input, float speed, float seconds)
         {
             Figure player = Player;
             if (player == null || input.sqrMagnitude < 0.02f) return;
             player.Stop();
+            Vector3 step = Vector3.ClampMagnitude(new Vector3(input.x, 0, input.y), 1) * (speed * seconds);
+            player.Face(player.transform.position + step * 100);
+            Shift(step);
+        }
+
+        /// <summary>Being thrown back by something, and not in control.</summary>
+        public bool Knocked => knock.sqrMagnitude > 0.5f;
+
+        public void Knock(Vector3 from)
+        {
+            Vector3 away = Player.transform.position - from;
+            away.y = 0;
+            if (away.sqrMagnitude < 0.01f) away = Vector3.back;
+            Player.Stop();
+            knock = away.normalized * 7;
+        }
+
+        private void Shift(Vector3 step)
+        {
+            Figure player = Player;
             Vector3 position = player.transform.position;
-            Vector3 step = Vector3.ClampMagnitude(new Vector3(input.x, 0, input.y), 1) * ((player.Limping ? 3f : 3.5f) * seconds);
-            player.Face(position + step * 100);
             Vector3 alongX = position + new Vector3(step.x, 0, 0);
             if (CanStand(alongX, position)) position = alongX;
             Vector3 alongZ = position + new Vector3(0, 0, step.z);
@@ -207,17 +293,23 @@ namespace Oil.World
             return true;
         }
 
-        public float PlayerDistance(string anchor)
-        {
-            Vector3 gap = Player.transform.position - Anchor(anchor);
-            gap.y = 0;
-            return gap.magnitude;
-        }
+        public float PlayerDistance(string anchor) => Flat(Player.transform.position - Anchor(anchor));
 
-        public void ShowMarker(string anchor)
+        /// <summary>Marks places on the ground: bright for what the story needs, pale for things to look at.</summary>
+        public void ShowMarkers(IEnumerable<(string anchor, bool needed)> places)
         {
-            marker.gameObject.SetActive(anchor != null);
-            if (anchor != null) marker.position = Anchor(anchor) + Vector3.up * 0.02f;
+            int used = 0;
+            foreach ((string anchor, bool needed) in places)
+            {
+                if (used == markers.Count) markers.Add(Box(Vector3.zero, new Vector3(0.6f, 0.03f, 0.6f), Color.white, 45).transform);
+                Transform marker = markers[used++];
+                marker.gameObject.SetActive(true);
+                marker.position = Anchor(anchor) + Vector3.up * 0.02f;
+                float size = (needed ? 0.62f : 0.32f) + 0.05f * Mathf.Sin(Time.time * 4);
+                marker.localScale = new Vector3(size, 0.03f, size);
+                marker.GetComponent<Renderer>().sharedMaterial = Plain(needed ? new Color(1f, 0.82f, 0.3f) : new Color(0.85f, 0.83f, 0.76f));
+            }
+            for (int i = used; i < markers.Count; i++) markers[i].gameObject.SetActive(false);
         }
 
         // --- Effects ---
@@ -244,6 +336,11 @@ namespace Oil.World
 
         private void Update()
         {
+            if (Player != null && knock != Vector3.zero)
+            {
+                Shift(knock * Time.deltaTime);
+                knock = Vector3.MoveTowards(knock, Vector3.zero, 18 * Time.deltaTime);
+            }
             foreach (Light light in flames) light.intensity = 34 + Mathf.PerlinNoise(Time.time * 6, 0) * 14;
         }
 
@@ -266,13 +363,16 @@ namespace Oil.World
             box.transform.SetParent(root, false);
             box.transform.SetPositionAndRotation(centre, Quaternion.Euler(0, turn, 0));
             box.transform.localScale = size;
-            if (!materials.TryGetValue(color, out Material material))
-            {
-                material = new Material(art.Plain) { color = color };
-                materials.Add(color, material);
-            }
-            box.GetComponent<Renderer>().sharedMaterial = material;
+            box.GetComponent<Renderer>().sharedMaterial = Plain(color);
             return box;
+        }
+
+        private Material Plain(Color color)
+        {
+            if (materials.TryGetValue(color, out Material material)) return material;
+            material = new Material(art.Plain) { color = color };
+            materials.Add(color, material);
+            return material;
         }
 
         private void OnDestroy()

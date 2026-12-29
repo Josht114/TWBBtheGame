@@ -98,7 +98,8 @@ He can see {preacher_short} at the back, already standing straighter.
     >>> flag savoured_snub
 -
 oilman: God bless these honest labours, and all of you. That's the lot. There's lemonade.
->>> rig 1 "Start the well"
+>>> use hands rig 1 turn "Start the well"
+>>> explore "Start the well"
 >>> sound engine "The engine catches"
 >>> sound crowd "Applause"
 >>> influence 5
@@ -143,6 +144,7 @@ preacher: Yes. That's what it was that broke.
 >>> play oilman limp
 >>> music hollow
 >>> sound hymn "A hymn, ragged"
+>>> look side1 "Look at the wall :: There is a list of what everyone has given. His own name is on it, with nothing after it yet."
 >>> walk aisle "Find a seat"
 preacher: Who has hold of your hands, sister?
 elder: The arthritis, {preacher_short}. Since the winter.

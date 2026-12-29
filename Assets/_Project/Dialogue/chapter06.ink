@@ -148,6 +148,7 @@ And then he doesn't let go of the coat.
 >>> sound room
 There is a steak for the boy and whiskey for himself, and three men from {rival_company} at the next table but one.
 oilman: See that man? He told me to look after you. Watch this.
+>>> look door "Look at the door :: There are two ways out of the room, and he has counted them. The boy has too."
 >>> walk middle "Go to their table"
 * [Lean on the table]
     oilman: I look after my son. You see him? He's having a steak.

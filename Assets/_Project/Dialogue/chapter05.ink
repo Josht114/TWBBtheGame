@@ -86,8 +86,9 @@ There is a book, all in handwriting. There is a photograph of two men, and one o
 -
 You could wake him. You could pull his sleeve, and point, and he'd do the face.
 There's the lamp.
->>> walk table "Take the lamp"
->>> hold 3 "Tip out the oil"
+>>> take lamp lamp table "Take the lamp"
+>>> use lamp brotherbed 1 pour "Tip out the oil"
+>>> walk door "Stand back"
 >>> fire brotherbed
 >>> shake
 >>> wait 1
@@ -127,6 +128,7 @@ oilman: We're going on a trip, you and I. Just the two of us. Would you like tha
 >>> music hollow
 >>> sound train "A train, waiting"
 >>> shot normal
+>>> look step2 "Look at the carriage :: Second class. He asked for first, and then he asked how far it was."
 >>> walk platform "Walk him to the carriage"
 >>> move son step
 {son} has the window seat. He's put his cap on the other one, to keep it.
@@ -191,7 +193,11 @@ oilman: It's downhill.
 >>> music tender
 >>> sound wind "Wind off the sea"
 >>> title "The coast"
->>> rig 3 "Drive the survey stakes"
+>>> take stake stake stakes "Pick up the stakes"
+>>> use stake line1 2 place "Drive a stake"
+>>> use stake line2 2 place "Drive a stake"
+>>> use stake line3 2 place "Drive a stake"
+>>> explore "Mark out the pipeline"
 >>> walk view "Look at the sea"
 brother: There it is, then.
 oilman: I'd build it there. On that rise. Like the Hadley house at home. You remember the Hadley house?
@@ -252,16 +258,19 @@ There is a way to put the gun down. He can see it quite clearly, and how far off
 >>> music off
 >>> wait 3
 >>> shot high
->>> walk dig "Dig"
->>> haul 16 "Dig"
+>>> take shovel shovel tools "Pick up the shovel"
+>>> use shovel dig 5 dig "Dig"
+>>> explore ""
 >>> hide brother
 It takes until the fire is out.
->>> walk fire "Go back to the ashes"
+>>> take diary book fire2 "Pick up the book"
+>>> explore ""
 >>> shot close
 >>> music tender
 There's the book. The real one's handwriting leans to the left, like his father's.
 "I'm told he's done well," it says. "I should like to have seen it."
 >>> hold 5 "Read"
+>>> stow
 He makes a sound he doesn't recognise. It goes on for some time.
 * [Keep it]
     >>> flag diary_keep

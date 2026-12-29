@@ -33,7 +33,7 @@ namespace Oil.Tests.PlayMode
         [UnityTest, Timeout(400000)]
         public IEnumerator WholeGame_FromNewGameToCredits()
         {
-            GameSettings.NoTiming = true;
+            GameSettings.Gentle = true;
             yield return GameDriver.NewGame();
             var random = new System.Random(5);
             var chapters = new List<string>();
@@ -63,7 +63,7 @@ namespace Oil.Tests.PlayMode
         [UnityTest]
         public IEnumerator Quitting_MidChapter_ResumesTheSameScene()
         {
-            GameSettings.NoTiming = true;
+            GameSettings.Gentle = true;
             yield return GameDriver.NewGame();
             Time.timeScale = 10f;
             var random = new System.Random(1);
@@ -116,19 +116,60 @@ namespace Oil.Tests.PlayMode
             Assert.AreEqual(1.9f, man.size.y, 0.25f);
             Assert.AreEqual(0f, man.min.y, 0.08f);
             Assert.Less(boy.size.y, man.size.y * 0.8f);
-            // The nose is the only part of the head in front of the face.
             Transform head = null;
-            foreach (Transform part in stage.Find("oilman").GetComponentsInChildren<Transform>()) if (part.name == "head") head = part;
-            Assert.Greater(head.position.y, 1.2f);
+            foreach (Transform part in stage.Find("son").GetComponentsInChildren<Transform>()) if (part.name == "head") head = part;
+            Assert.Greater(head.position.y, 0.8f);
             Bounds face = head.GetComponent<Renderer>().bounds;
             Assert.AreEqual(head.position.x, face.center.x, 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator SkinnedFigure_BendsItsKneesAndSwingsItsArmsToWalk()
+        {
+            yield return GameDriver.NewGame();
+            StageView stage = GameDriver.Story.Stage;
+            GameDriver.Story.StopAllCoroutines();
+            stage.Place("desert");
+            stage.Show("oilman", "mid", "oilman");
+            Figure man = stage.Find("oilman");
+            Transform Bone(string name)
+            {
+                foreach (Transform part in man.GetComponentsInChildren<Transform>()) if (part.name == name) return part;
+                return null;
+            }
+            Transform leg = Bone("leg_l"), shin = Bone("shin_l"), foot = Bone("foot_l"), right = Bone("arm_r"), left = Bone("arm_l");
+            yield return new WaitForSeconds(0.3f);
+            Assert.Greater(Vector3.Dot(right.position - left.position, man.transform.right), 0.2f, "The right arm is on the right");
+            man.WalkTo(man.transform.position + Vector3.right * 4);
+            float bend = 0, lowest = 9;
+            for (float t = 0; t < 1.5f; t += Time.deltaTime)
+            {
+                yield return null;
+                bend = Mathf.Max(bend, Vector3.Angle(shin.position - leg.position, foot.position - shin.position));
+                lowest = Mathf.Min(lowest, foot.position.y);
+            }
+            Assert.Greater(bend, 25f);
+            Assert.Greater(lowest, 0f, "The feet stay above the ground");
         }
 
         private static Bounds Measure(Figure figure)
         {
             Renderer[] parts = figure.GetComponentsInChildren<Renderer>();
-            Bounds bounds = parts[0].bounds;
-            foreach (Renderer part in parts) bounds.Encapsulate(part.bounds);
+            Bounds bounds = Exact(parts[0]);
+            foreach (Renderer part in parts) bounds.Encapsulate(Exact(part));
+            return bounds;
+        }
+
+        /// <summary>A skinned model reports a loose box, so its real points are measured.</summary>
+        private static Bounds Exact(Renderer part)
+        {
+            if (!(part is SkinnedMeshRenderer skinned)) return part.bounds;
+            var mesh = new Mesh();
+            skinned.BakeMesh(mesh, true);
+            Vector3[] points = mesh.vertices;
+            var bounds = new Bounds(part.transform.TransformPoint(points[0]), Vector3.zero);
+            foreach (Vector3 point in points) bounds.Encapsulate(part.transform.TransformPoint(point));
+            Object.Destroy(mesh);
             return bounds;
         }
 
@@ -139,13 +180,13 @@ namespace Oil.Tests.PlayMode
             yield return null;
             GameDriver.Click("text-size");
             yield return null;
-            GameDriver.Click("no-timing");
+            GameDriver.Click("gentle");
             yield return null;
             GameDriver.Click("captions");
             yield return null;
             Assert.AreEqual(1, GameSettings.TextSize);
             Assert.IsTrue(GameDriver.Root.ClassListContains("text-size-1"));
-            Assert.IsTrue(GameSettings.NoTiming);
+            Assert.IsTrue(GameSettings.Gentle);
             Assert.IsFalse(GameSettings.SoundCaptions);
             GameDriver.Click("settings-done");
             yield return null;

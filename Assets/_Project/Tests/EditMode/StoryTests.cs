@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Oil.Core;
+using Oil.Interaction;
 using Oil.Narrative;
 using Oil.Simulation;
 using Oil.World;
@@ -21,6 +22,8 @@ namespace Oil.Tests.EditMode
 
         private static readonly HashSet<string> Shots = new HashSet<string> { "close", "normal", "wide", "high" };
         private static readonly HashSet<string> Poses = new HashSet<string> { "stand", "sit", "kneel", "down" };
+
+        private static readonly HashSet<string> Motions = new HashSet<string> { "strike", "dig", "turn", "place", "pour", "give" };
 
         private static T Load<T>(string path) where T : UnityEngine.Object =>
             AssetDatabase.LoadAssetAtPath<T>("Assets/_Project/" + path);
@@ -44,6 +47,7 @@ namespace Oil.Tests.EditMode
         {
             private readonly StoryTests content;
             private readonly HashSet<string> cast = new HashSet<string>();
+            private readonly Errand errand = new Errand();
             private StageSet set;
             private string player;
 
@@ -52,6 +56,20 @@ namespace Oil.Tests.EditMode
             private void Anchor(string id) => Assert.IsTrue(set.Anchors.ContainsKey(id), $"{set.Id} has no place '{id}'");
             private void OnStage(string who) => Assert.IsTrue(cast.Contains(who), $"'{who}' is not on stage in {set?.Id}");
 
+            /// <summary>Does everything asked for, so a job without its tool fails here and not in play.</summary>
+            private void Explore()
+            {
+                Assert.IsNotNull(player, "nobody to walk");
+                Assert.IsFalse(errand.Finished, $"nothing to do in {set.Id}");
+                while (!errand.Finished)
+                {
+                    Deed next = errand.Available.FirstOrDefault();
+                    Assert.IsNotNull(next, $"stuck in {set.Id} holding '{errand.Holding}'");
+                    errand.Do(next);
+                }
+                errand.Clear();
+            }
+
             public void Check(StageCommand c)
             {
                 switch (c.Verb)
@@ -59,6 +77,8 @@ namespace Oil.Tests.EditMode
                     case "place":
                         Assert.IsTrue(content.sets.TryGetValue(c.Arg(0), out set), $"no set '{c.Arg(0)}'");
                         cast.Clear();
+                        errand.Clear();
+                        errand.Carry(null);
                         player = null;
                         break;
                     case "cast":
@@ -73,8 +93,35 @@ namespace Oil.Tests.EditMode
                     case "follow": OnStage(c.Arg(0)); break;
                     case "prop": Assert.IsTrue(content.art.Has(c.Arg(0))); c.Number(1); c.Number(2); break;
                     case "fire": Anchor(c.Arg(0)); break;
-                    case "walk": Assert.IsNotNull(player, "nobody to walk"); Anchor(c.Arg(0)); Assert.IsNotEmpty(c.Text); break;
-                    case "haul": case "drill": case "rig": case "hold": Assert.Greater(c.Number(0), 0); Assert.IsNotNull(c.Text); break;
+                    case "walk":
+                        Anchor(c.Arg(0));
+                        Assert.IsNotEmpty(c.Text);
+                        errand.Add(new Deed { Kind = DeedKind.Go, Place = c.Arg(0), Label = c.Text });
+                        Explore();
+                        break;
+                    case "explore": Assert.IsNotNull(c.Text); Explore(); break;
+                    case "take":
+                        if (c.Arg(1) == "person") OnStage(c.Arg(0)); else Assert.IsTrue(content.art.Has(c.Arg(1)), $"no model '{c.Arg(1)}'");
+                        Anchor(c.Arg(2));
+                        errand.Add(new Deed { Kind = DeedKind.Take, Item = c.Arg(0), Place = c.Arg(2), Label = c.Text });
+                        break;
+                    case "use":
+                        Anchor(c.Arg(1));
+                        Assert.Greater(c.Number(2), 0);
+                        Assert.IsTrue(Motions.Contains(c.Arg(3)), c.Arg(3));
+                        errand.Add(new Deed { Kind = DeedKind.Use, Item = c.Arg(0) == "hands" ? null : c.Arg(0), Place = c.Arg(1), Times = (int)c.Number(2), Label = c.Text });
+                        break;
+                    case "look": Anchor(c.Arg(0)); Assert.AreEqual(2, c.Text.Split(new[] { " :: " }, StringSplitOptions.None).Length, c.Text); break;
+                    case "carry": Assert.IsTrue(content.art.Has(c.Arg(1))); errand.Carry(c.Arg(0)); break;
+                    case "stow": Assert.IsNotNull(errand.Holding, "nothing to put away"); errand.Carry(null); break;
+                    case "drag": OnStage(c.Arg(0)); Anchor(c.Arg(1)); Assert.Greater(c.Number(2), 0); Assert.IsNotEmpty(c.Text); break;
+                    case "falling": Assert.IsTrue(content.art.Has(c.Arg(0))); Assert.Greater(c.Number(1), 1); break;
+                    case "flare": foreach (string place in c.Args) Anchor(place); break;
+                    case "clear": Assert.IsTrue(content.art.Has(c.Arg(0))); break;
+                    case "safe": break;
+                    case "climb": Assert.IsNotNull(player, "nobody to climb"); Anchor(c.Arg(0)); Assert.Greater(c.Number(1), 0); Assert.IsNotEmpty(c.Text); break;
+                    case "fall": OnStage(c.Arg(0)); Anchor(c.Arg(1)); break;
+                    case "hold": Assert.Greater(c.Number(0), 0); Assert.IsNotNull(c.Text); break;
                     case "shot": Assert.IsTrue(Shots.Contains(c.Arg(0)), c.Arg(0)); break;
                     case "sound": Assert.IsTrue(StageSound.Known(c.Arg(0)), $"no sound '{c.Arg(0)}'"); break;
                     case "music": Assert.IsTrue(StageSound.KnownMood(c.Arg(0)), $"no mood '{c.Arg(0)}'"); break;
@@ -222,6 +269,8 @@ namespace Oil.Tests.EditMode
             foreach (UnityEngine.GameObject model in art.Models)
             {
                 Assert.IsNotNull(model);
+                int skinned = model.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>().Sum(m => m.sharedMesh.triangles.Length / 3);
+                Assert.LessOrEqual(skinned, 30000, model.name);
                 int triangles = model.GetComponentsInChildren<UnityEngine.MeshFilter>().Sum(m => m.sharedMesh.triangles.Length / 3);
                 Assert.LessOrEqual(triangles, 2000, model.name);
             }
